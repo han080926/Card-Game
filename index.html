@@ -57,7 +57,7 @@ button{font-family:inherit;cursor:pointer}
 .hbadge{font-size:11px;border-radius:8px;padding:0 5px;margin-left:4px;border:1px solid;white-space:nowrap}
 .joinRow{display:flex;gap:8px}
 .joinRow input{flex:1;min-width:0;letter-spacing:6px;text-align:center}
-.joinRow .diff{flex:0 0 80px}
+.joinRow .diff{flex:0 0 66px;font-size:14px}
 #menuMsg{font-size:12.5px;text-align:center;color:#ffb3b3;min-height:16px}
 .roomCode{font-size:56px;font-weight:900;letter-spacing:12px;color:var(--gold2);text-shadow:0 0 18px var(--gold);font-family:Georgia,serif}
 #lobbyMsg{font-size:13px;line-height:1.6;opacity:.85;margin:4px 0 10px}
@@ -107,6 +107,9 @@ button{font-family:inherit;cursor:pointer}
 @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 
 .mid{display:flex;align-items:center;gap:8px;padding:0 2px}
+#specCount{font-size:12px;opacity:.85;white-space:nowrap}
+.card.back{background:repeating-linear-gradient(45deg,#2a2f6b 0 8px,#222760 8px 16px);border-color:var(--gold);flex:0 0 64px;height:92px;padding:0;display:grid;place-items:center;opacity:1;filter:none}
+.card.back::after{content:'⚡';font-size:26px;filter:drop-shadow(0 0 6px var(--gold))}
 #turnLabel{flex:1;min-width:0;font-weight:700;color:var(--gold2);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .timer{position:relative;width:34px;height:34px}
 .timer svg{transform:rotate(-90deg)}
@@ -222,7 +225,7 @@ button{font-family:inherit;cursor:pointer}
     <div id="houseText"></div>
     <div class="sub">👥 친구와 대전</div>
     <button class="big" id="createBtn">방 만들기</button>
-    <div class="joinRow"><input id="codeInput" inputmode="numeric" maxlength="4" placeholder="방 코드 4자리"><button class="diff" id="joinBtn">입장</button></div>
+    <div class="joinRow"><input id="codeInput" inputmode="numeric" maxlength="4" placeholder="방 코드 4자리"><button class="diff" id="joinBtn">입장</button><button class="diff" id="watchBtn">👀 관전</button></div>
     <button class="ghost hidden" id="resumeBtn"></button>
     <div id="menuMsg"></div>
     <div class="sub">🦉 AI와 대전</div>
@@ -232,6 +235,7 @@ button{font-family:inherit;cursor:pointer}
       <button class="diff" data-diff="hard">어려움<br><small>어둠의 마법 방어술 교수</small></button>
     </div>
     <div id="record"></div>
+    <button class="ghost" id="aiWatchBtn">🤖 AI끼리 대결 관전 (보통 vs 어려움)</button>
     <button class="ghost" id="guideBtnMenu">📖 게임 설명서 · 카드 도감</button>
   </div>
 </div>
@@ -253,6 +257,8 @@ button{font-family:inherit;cursor:pointer}
   <div class="mid">
     <button class="iconBtn" id="homeBtn">🏠</button>
     <div id="turnLabel"></div>
+    <span id="specCount" class="hidden"></span>
+    <button class="iconBtn hidden" id="swapBtn" title="시점 바꾸기">🔄</button>
     <div class="timer">
       <svg width="34" height="34"><circle cx="17" cy="17" r="14" fill="none" stroke="#28305e" stroke-width="4"/>
         <circle id="timerRing" cx="17" cy="17" r="14" fill="none" stroke="#d9b45a" stroke-width="4" stroke-linecap="round" stroke-dasharray="87.96" stroke-dashoffset="0"/></svg>
@@ -400,7 +406,7 @@ function addLog(s, msg, cls){ s.log.push({ msg, cls: cls || '' }); if (s.log.len
 function newGame(opts){
   const s = { rng:(opts.seed >>> 0) || 1, nextUid:1, players:[], turn:0, turnNo:0, winner:null, log:[], events:[], deadline:0 };
   for (const pp of opts.players){
-    s.players.push({ name:pp.name, isAI:!!pp.isAI, avatar:pp.avatar || '🧙', hp:CONFIG.HERO_HP, shield:0,
+    s.players.push({ name:pp.name, isAI:!!pp.isAI, aiDiff:pp.aiDiff || null, avatar:pp.avatar || '🧙', hp:CONFIG.HERO_HP, shield:0,
       house: HOUSES[pp.house] ? pp.house : null, turnsTaken:0, equip:null, curse:null, freeNext:false,
       maxMana:0, mana:0, manaDebt:0, deck:[], hand:[], board:[], fatigue:0, pendingRevive:[] });
   }
@@ -1052,7 +1058,18 @@ function renderHousePick(){
 }
 function getName(){ const n = $('#nameInput').value.trim() || '이름 없는 마법사'; saveJSON(NAME_KEY, n); return n; }
 
+function startAIWatch(){
+  App.mode = 'ai'; App.spectator = true; App.difficulty = 'normal'; App.me = 0; App.sel = null; App.hint = ''; App.resultShown = false;
+  const h = HOUSE_IDS.slice().sort(() => Math.random() - 0.5);
+  App.state = newGame({ seed:(Math.random() * 4294967296) >>> 0, players:[
+    { name:AI_NAMES.normal, isAI:true, avatar:'🧑‍🎓', house:h[0], aiDiff:'normal' },
+    { name:AI_NAMES.hard, isAI:true, avatar:'🦉', house:h[1], aiDiff:'hard' }] });
+  showScreen('game'); $('#overlay').classList.add('hidden');
+  render();
+  scheduleAI();
+}
 function startAIGame(diff){
+  App.spectator = false;
   App.mode = 'ai'; App.difficulty = diff; App.me = 0; App.sel = null; App.hint = ''; App.resultShown = false;
   App.state = newGame({ seed:(Math.random() * 4294967296) >>> 0,
     players:[{ name:getName(), avatar:'🧙', house:getHouse() }, { name:AI_NAMES[diff], isAI:true, avatar:'🦉', house:HOUSE_IDS[Math.floor(Math.random() * 4)] }] });
@@ -1062,6 +1079,7 @@ function startAIGame(diff){
 }
 
 function act(pi, action){
+  if (App.spectator && App.mode === 'online') return false;   // 온라인 관전자는 아무것도 못 함
   if (App.mode === 'online') return onlineSend(pi, action);
   return applyAndShow(pi, action);
 }
@@ -1077,8 +1095,9 @@ function applyAndShow(pi, action, silent){
   render();
   App.newUids = new Set();
   playEvents(App.state.events, snap);
-  if (App.state.winner === null && prevTurn !== App.state.turn && App.state.turn === App.me){
-    setTimeout(() => { banner('✨ 내 턴!', '#d9b45a'); Sound.play('turn'); }, 350);
+  if (App.state.winner === null && prevTurn !== App.state.turn && (App.state.turn === App.me || App.spectator)){
+    const T = App.state.players[App.state.turn];
+    setTimeout(() => { banner(App.spectator ? `${T.name}의 턴` : '✨ 내 턴!', '#d9b45a'); Sound.play('turn'); }, 350);
   }
   if (App.state.winner !== null) setTimeout(showResult, 1000);
   else scheduleAI();
@@ -1094,7 +1113,7 @@ function scheduleAI(){
     if (App.state !== s || s.winner !== null) return;
     const pi = s.turn;
     App.aiSteps++;
-    const a = App.aiSteps > 40 ? { t:'end' } : aiPickAction(s, pi, App.difficulty);
+    const a = App.aiSteps > 40 ? { t:'end' } : aiPickAction(s, pi, s.players[pi].aiDiff || App.difficulty);
     if (!act(pi, a)) act(pi, { t:'end' });
   }, 800 + Math.random() * 400);
 }
@@ -1137,7 +1156,7 @@ function currentTargets(){
 }
 function render(){
   const s = App.state, me = App.me, P = s.players[me], O = s.players[1 - me];
-  const myTurn = s.turn === me && s.winner === null;
+  const myTurn = s.turn === me && s.winner === null && !App.spectator;
   const sel = App.sel;
   const targets = currentTargets();
   const isT = t => targets.some(x => sameTarget(x, t));
@@ -1145,15 +1164,21 @@ function render(){
   $('#enemyHero').innerHTML = heroHTML(O);
   $('#enemyHero').classList.toggle('targetable', isT({ kind:'hero' }));
   $('#myHero').innerHTML = heroHTML(P);
-  $('#enemyBoard').innerHTML = O.board.map(c => creatureHTML(c, 'enemy', { targetable:isT({ kind:'creature', uid:c.uid }) })).join('') || '<div class="empty">상대 필드</div>';
+  $('#enemyBoard').innerHTML = O.board.map(c => creatureHTML(c, 'enemy', { targetable:isT({ kind:'creature', uid:c.uid }) })).join('') || `<div class="empty">${App.spectator ? esc(O.name) + '의 필드' : '상대 필드'}</div>`;
   $('#myBoard').innerHTML = P.board.map(c => creatureHTML(c, 'me', {
-    canatk: myTurn && c.canAttack && c.atk > 0, selected: sel && sel.kind === 'attack' && sel.uid === c.uid, targetable:isT({ kind:'creature', uid:c.uid }) })).join('') || '<div class="empty">내 필드 · 동물 카드를 내보세요</div>';
-  $('#hand').innerHTML = P.hand.map(c => cardHTML(c, {
+    canatk: myTurn && c.canAttack && c.atk > 0, selected: sel && sel.kind === 'attack' && sel.uid === c.uid, targetable:isT({ kind:'creature', uid:c.uid }) })).join('') || `<div class="empty">${App.spectator ? esc(P.name) + '의 필드' : '내 필드 · 동물 카드를 내보세요'}</div>`;
+  if (App.spectator) $('#hand').innerHTML = P.hand.map(() => '<div class="card back"></div>').join('');
+  else $('#hand').innerHTML = P.hand.map(c => cardHTML(c, {
     playable: myTurn && effCost(P, CARD[c.id]) <= P.mana, cost: effCost(P, CARD[c.id]), selected: sel && sel.kind === 'card' && sel.uid === c.uid })).join('');
 
-  $('#turnLabel').textContent = s.winner !== null ? '결투 종료' : myTurn ? '✨ 내 턴' : (O.isAI ? `🦉 ${O.name} 생각 중…` : '⏳ 상대 턴');
+  if (App.spectator){
+    const T = s.players[s.turn];
+    $('#turnLabel').textContent = s.winner !== null ? '결투 종료' : `${T.house ? HOUSES[T.house].icon : '🧙'} ${T.name}의 턴`;
+  } else $('#turnLabel').textContent = s.winner !== null ? '결투 종료' : myTurn ? '✨ 내 턴' : (O.isAI ? `🦉 ${O.name} 생각 중…` : '⏳ 상대 턴');
   $('#endBtn').disabled = !myTurn;
-  $('#hint').textContent = App.hint || (myTurn ? '카드를 누르거나 위로 끌어서 내고, 초록빛 동물을 상대에게 끌어서 공격하세요' : '');
+  $('#endBtn').classList.toggle('hidden', !!App.spectator);
+  $('#swapBtn').classList.toggle('hidden', !App.spectator);
+  $('#hint').textContent = App.hint || (App.spectator ? '👀 관전 중 · 🔄 버튼으로 시점을 바꿀 수 있어요 · 동물이나 영웅을 누르면 설명이 나와요' : myTurn ? '카드를 누르거나 위로 끌어서 내고, 초록빛 동물을 상대에게 끌어서 공격하세요' : '');
 
   const list = $('#logList');
   list.innerHTML = s.log.map(l => `<div class="${l.cls}">${esc(l.msg)}</div>`).join('');
@@ -1268,6 +1293,12 @@ function shake(el){ el.classList.remove('shake'); void el.offsetWidth; el.classL
 $('#game').addEventListener('click', ev => {
   const s = App.state; if (!s) return;
   if (Drag.suppressClick) return;
+  if (App.spectator){                        // 관전자: 설명 보기만
+    const cr = ev.target.closest('.creature'), he = ev.target.closest('.hero');
+    if (cr){ const all = s.players[0].board.concat(s.players[1].board); const c = all.find(x => x.uid === +cr.dataset.uid); if (c){ const d = CARD[c.id]; setHint(`${d.icon} ${d.name}: ${d.text}`); } }
+    else if (he){ const hp = s.players[he.id === 'myHero' ? App.me : 1 - App.me]; setHint([hp.house ? `${HOUSES[hp.house].icon} ${HOUSES[hp.house].name}: ${HOUSES[hp.house].text}` : hp.name, hp.equip ? `${CARD[hp.equip.id].icon} ${CARD[hp.equip.id].text}` : '', hp.curse ? `⚡ 크루시오 ${hp.curse.turns}턴` : ''].filter(Boolean).join(' · ')); }
+    return;
+  }
   const t = ev.target;
   if (t.closest('button')) return;
   const me = App.me, P = s.players[me], myTurn = s.turn === me && s.winner === null, sel = App.sel;
@@ -1335,7 +1366,7 @@ $('#log').addEventListener('click', () => { if (window.innerWidth < 900) $('#log
 let homeArmed = 0;
 $('#homeBtn').addEventListener('click', () => {
   const s = App.state;
-  if (App.mode === 'online' && s && s.winner === null){
+  if (App.mode === 'online' && !App.spectator && s && s.winner === null){
     if (Date.now() - homeArmed > 3000){ homeArmed = Date.now(); setHint('🏳️ 한 번 더 누르면 기권하고 나가요'); return; }
     act(App.me, { t:'forfeit', loser:App.me });
     setTimeout(goMenu, 400);
@@ -1345,7 +1376,9 @@ $('#homeBtn').addEventListener('click', () => {
 });
 $('#toMenuBtn').addEventListener('click', goMenu);
 $('#rematchBtn').addEventListener('click', () => {
+  if (App.mode === 'online' && App.spectator){ $('#overlay').classList.add('hidden'); return; }
   if (App.mode === 'online') requestRematch();
+  else if (App.spectator) startAIWatch();
   else startAIGame(App.difficulty);
 });
 document.querySelectorAll('.diff[data-diff]').forEach(b => b.addEventListener('click', () => startAIGame(b.dataset.diff)));
@@ -1378,7 +1411,7 @@ $('#pickCancel').addEventListener('click', closePicker);
 function goMenu(){
   closePicker();
   if (App.mode === 'online') leaveRoom();
-  App.mode = null;
+  App.mode = null; App.spectator = false; App.me = 0;
   $('#lobby').classList.add('hidden');
   clearTimeout(App.aiTimer); App.state = null;
   $('#overlay').classList.add('hidden'); showScreen('menu');
@@ -1391,19 +1424,21 @@ function showResult(){
   const w = s.winner;
   let title, sub;
   if (w === 'draw'){ title = '🤝 무승부'; sub = '두 마법사가 동시에 쓰러졌다'; }
+  else if (App.spectator){ const W = s.players[w]; title = `🏆 ${W.name} 승리!`; sub = `${W.house ? HOUSES[W.house].icon + ' ' + HOUSES[W.house].name + ' · ' : ''}남은 체력 ${Math.max(0, W.hp)}`; }
   else if (w === App.me){ title = '🏆 승리!'; sub = `${s.players[1 - App.me].name}을(를) 이겼어요`; }
   else { title = '💀 패배…'; sub = `${s.players[1 - App.me].name}에게 졌어요`; }
-  if (App.mode === 'ai' && w !== 'draw'){
+  if (App.mode === 'ai' && !App.spectator && w !== 'draw'){
     const rec = loadJSON(REC_KEY, {});
     const r = rec[App.difficulty] || { w:0, l:0 };
     if (w === App.me) r.w++; else r.l++;
     rec[App.difficulty] = r; saveJSON(REC_KEY, rec);
   }
-  Sound.play(w === App.me ? 'win' : w === 'draw' ? 'turn' : 'lose');
+  Sound.play(App.spectator ? 'win' : w === App.me ? 'win' : w === 'draw' ? 'turn' : 'lose');
   $('#resTitle').textContent = title; $('#resSub').textContent = sub;
   $('#resSub').dataset.base = sub;
-  $('#rematchBtn').textContent = '재대결'; $('#rematchBtn').disabled = false;
-  if (App.mode === 'online') updateRematchUI();
+  $('#rematchBtn').textContent = App.spectator ? (App.mode === 'online' ? '계속 관전' : '한 판 더 보기') : '재대결'; $('#rematchBtn').disabled = false;
+  if (App.mode === 'online' && App.spectator) $('#resSub').textContent = sub + ' · 두 사람이 재대결하면 이어서 볼 수 있어요';
+  else if (App.mode === 'online') updateRematchUI();
   $('#overlay').classList.remove('hidden');
 }
 
@@ -1424,7 +1459,7 @@ setInterval(() => {
   $('#timerRing').style.strokeDashoffset = RING * (1 - left / (CONFIG.TURN_SEC * 1000));
   $('#timerRing').style.stroke = sec <= 10 ? '#ff5a5a' : '#d9b45a';
   if (App.mode === 'online') onlineTick();
-  if (left <= 0 && !s.players[s.turn].isAI && s.turn === App.me){ closePicker(); setHint('⏰ 시간 초과! 턴이 자동으로 넘어갔어요'); act(App.me, { t:'end' }); }
+  if (left <= 0 && !App.spectator && !s.players[s.turn].isAI && s.turn === App.me){ closePicker(); setHint('⏰ 시간 초과! 턴이 자동으로 넘어갔어요'); act(App.me, { t:'end' }); }
 }, 250);
 
 // =====================================================================
@@ -1512,19 +1547,27 @@ async function joinRoom(code){
   } catch(e){ onlineError(e); }
 }
 
-function enterRoom(code, slot){
+function enterRoom(code, slot, spectate){
   const db = Online.db;
-  Online.code = code; Online.slot = slot; Online.gen = null; Online.players = null; Online.game = null; Online.rematch = null;
+  Online.code = code; Online.slot = spectate ? null : slot; Online.gen = null; Online.players = null; Online.game = null; Online.rematch = null;
   Online.oppHere = false; Online.absentSince = null;
-  App.mode = 'online'; App.me = slot;
-  saveJSON(LAST_ROOM_KEY, { code, name:getName() });
+  App.mode = 'online'; App.spectator = !!spectate; App.me = spectate ? 0 : slot;
+  if (!spectate) saveJSON(LAST_ROOM_KEY, { code, name:getName() });
   $('#overlay').classList.add('hidden'); showScreen('lobby');
   $('#roomCode').textContent = code;
-  $('#lobbyMsg').innerHTML = '친구에게 이 코드를 알려주세요<br>친구가 들어오면 바로 시작해요';
+  $('#lobbyMsg').innerHTML = spectate ? '👀 관전 대기 중<br>두 사람이 모이면 바로 보여요' : '친구에게 이 코드를 알려주세요<br>친구가 들어오면 바로 시작해요';
   const base = `rooms/${code}`;
-  Online.unsubs.push(db.presence(`${base}/presence/${slot}`));
+  if (spectate){
+    Online.specId = 's' + rand32().toString(36);
+    Online.unsubs.push(db.presence(`${base}/spectators/${Online.specId}`));
+  } else Online.unsubs.push(db.presence(`${base}/presence/${slot}`));
+  Online.unsubs.push(db.onValue(`${base}/spectators`, v => {
+    const n = v ? Object.keys(v).length : 0;
+    $('#specCount').textContent = `👀 ${n}`; $('#specCount').classList.toggle('hidden', n === 0);
+  }));
   Online.unsubs.push(db.onValue(`${base}/players`, v => { Online.players = v; maybeStart(); }));
   Online.unsubs.push(db.onValue(`${base}/game`, v => { Online.game = v; maybeStart(); }));
+  if (spectate) return;
   Online.unsubs.push(db.onValue(`${base}/presence/${1 - slot}`, v => {
     Online.oppHere = !!v;
     Online.absentSince = v ? null : Date.now();
@@ -1594,6 +1637,7 @@ function onlineSend(pi, action){
 // 상대가 오래 접속을 끊으면 기권 처리
 function onlineTick(){
   const s = App.state;
+  if (App.spectator) return;
   if (!s || s.winner !== null || Online.oppHere || !Online.absentSince || Online.applied < Online.expected) return;
   const left = AWAY_LIMIT_MS - (Date.now() - Online.absentSince);
   if (left <= 0){ Online.absentSince = null; act(App.me, { t:'forfeit', loser:1 - App.me }); return; }
@@ -1618,11 +1662,14 @@ function leaveRoom(){
   const db = Online.db;
   Online.unsubs.forEach(u => { try { u(); } catch(e){} }); Online.unsubs = [];
   if (Online.actUnsub){ Online.actUnsub(); Online.actUnsub = null; }
-  if (db && Online.code){
+  if (db && Online.code && App.spectator){
+    db.remove(`rooms/${Online.code}/spectators/${Online.specId}`);
+  } else if (db && Online.code){
     db.remove(`rooms/${Online.code}/presence/${Online.slot}`);
     db.remove(`rooms/${Online.code}/rematch/${Online.slot}`);
+    try { localStorage.removeItem(LAST_ROOM_KEY); } catch(e){}
   }
-  try { localStorage.removeItem(LAST_ROOM_KEY); } catch(e){}   // 버튼으로 나간 경우에만 (새로고침·창 닫기는 이어하기 가능)
+  $('#specCount').classList.add('hidden');   // 버튼으로 나간 경우에만 (새로고침·창 닫기는 이어하기 가능)
   Online.code = null; Online.gen = null;
   clearTimeout(App.aiTimer); App.state = null;
 }
@@ -1641,6 +1688,19 @@ $('#resumeBtn').addEventListener('click', () => {
   $('#nameInput').value = last.name; joinRoom(last.code);
 });
 $('#lobbyCancel').addEventListener('click', goMenu);
+async function watchRoom(code){
+  menuMsg('');
+  if (!/^\d{4}$/.test(code)) return menuMsg('⚠️ 관전할 방 코드 4자리를 입력해주세요');
+  try {
+    const db = await ensureDB();
+    const room = await db.get(`rooms/${code}`);
+    if (!room || !room.players) return menuMsg('⚠️ 그런 방이 없어요');
+    enterRoom(code, null, true);
+  } catch(e){ onlineError(e); }
+}
+$('#watchBtn').addEventListener('click', () => watchRoom($('#codeInput').value.trim()));
+$('#aiWatchBtn').addEventListener('click', startAIWatch);
+$('#swapBtn').addEventListener('click', () => { if (!App.state) return; App.me = 1 - App.me; App.hint = ''; render(); });
 
 // =====================================================================
 // 게임 설명서 · 카드 도감 (카드/기숙사 데이터에서 자동으로 만들어짐 → 카드 수치를 바꾸면 설명서도 같이 바뀜)
@@ -1768,6 +1828,14 @@ function guideHTML(tab){
       <li>새로고침하거나 창이 닫혀도, <b>같은 닉네임</b>으로 같은 코드에 다시 들어오면 이어서 할 수 있어요. 메뉴의 "🔄 이어하기" 버튼도 있어요.</li>
       <li>상대가 <b>60초</b> 동안 돌아오지 않으면 내가 이긴 걸로 처리돼요.</li>
     </ul>
+    <h3>👀 관전</h3>
+    <ul>
+      <li>메뉴에서 방 코드를 입력하고 <b>👀 관전</b>을 누르면 그 방의 대결을 실시간으로 볼 수 있어요. 게임 중간에 들어와도 지금 상황부터 보여요.</li>
+      <li>관전자는 <b>양쪽 손패를 볼 수 없어요</b>(뒷면만 보여요). 훈수 방지!</li>
+      <li><b>🔄</b> 버튼으로 어느 쪽 시점에서 볼지 바꿀 수 있어요.</li>
+      <li>대결하는 두 사람 화면에는 <b>👀 숫자</b>로 관전자 수가 보여요.</li>
+      <li>메뉴의 <b>🤖 AI끼리 대결 관전</b>으로 보통 AI와 어려움 AI의 대결도 볼 수 있어요. 카드 쓰는 법을 배우기 좋아요.</li>
+    </ul>
     <h3>🔁 재대결</h3>
     <p>결과 화면에서 둘 다 <b>재대결</b>을 누르면 같은 방에서 새 판이 시작돼요.</p>
     <div class="tip">게임이 업데이트되면 <b>둘 다 새로고침</b>한 뒤에 방을 만들어야 해요. 버전이 다르면 서로 화면이 달라질 수 있어요.</div>
@@ -1876,7 +1944,7 @@ function dragNeedsTarget(){
 }
 $('#game').addEventListener('pointerdown', ev => {
   const s = App.state;
-  if (!s || s.turn !== App.me || s.winner !== null || ev.button > 0) return;
+  if (!s || App.spectator || s.turn !== App.me || s.winner !== null || ev.button > 0) return;
   const handEl = ev.target.closest('[data-hand]'), crEl = ev.target.closest('.creature[data-side="me"]');
   if (handEl){ Drag.kind = 'card'; Drag.uid = +handEl.dataset.hand; Drag.src = handEl; }
   else if (crEl && crEl.classList.contains('canatk')){ Drag.kind = 'attack'; Drag.uid = +crEl.dataset.uid; Drag.src = crEl; }
