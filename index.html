@@ -55,6 +55,24 @@ button{font-family:inherit;cursor:pointer}
 .house.on{border-color:var(--hc);box-shadow:0 0 12px var(--hc);background:#141b44}
 #houseText{font-size:12px;text-align:center;opacity:.85;min-height:16px;margin-top:-4px}
 .hbadge{font-size:11px;border-radius:8px;padding:0 5px;margin-left:4px;border:1px solid;white-space:nowrap}
+#deckStatus{font-size:12px;text-align:center;opacity:.85;margin-top:-6px}
+#deckScreen{padding:10px 10px calc(10px + env(safe-area-inset-bottom));gap:8px}
+.dhead{display:flex;align-items:center;gap:10px}
+.dhead b{flex:1;text-align:center;color:var(--gold2);font-size:18px}
+.duse{font-size:13px;display:flex;align-items:center;gap:4px}
+.dtools{display:flex;gap:8px}
+.dtools .big{flex:1;padding:8px}
+#deckMsg{font-size:12.5px;min-height:16px;color:#ffb3b3;text-align:center}
+#deckMsg.ok{color:#9be7a5}
+.dsub{font-size:13px;color:var(--gold2)}
+.dsub small{opacity:.7;font-size:11px}
+#deckList{display:flex;flex-wrap:wrap;gap:5px;max-height:22vh;overflow-y:auto;padding:2px;touch-action:pan-y}
+#deckList .chip2{font-size:11.5px;padding:3px 7px;border-radius:12px;background:#0a0f28;border:1px solid var(--gold);cursor:pointer;white-space:nowrap}
+#deckList .chip2 b{color:var(--gold2)}
+#deckPool{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:14px 8px;padding:10px 6px;touch-action:pan-y}
+#deckPool .card{flex:none;width:auto;cursor:pointer;touch-action:pan-y}
+#deckPool .card .cnt{position:absolute;top:-9px;right:-6px;background:var(--gold);color:#1a1206;border-radius:9px;padding:0 6px;font-size:11px;font-weight:900}
+#deckPool .card.full{opacity:.45}
 .joinRow{display:flex;gap:8px}
 .joinRow input{flex:1;min-width:0;letter-spacing:6px;text-align:center}
 .joinRow .diff{flex:0 0 66px;font-size:14px}
@@ -130,6 +148,23 @@ button{font-family:inherit;cursor:pointer}
 .card .tag{position:absolute;bottom:3px;font-size:8.5px;opacity:.55}
 .card.unplayable{opacity:.55;filter:grayscale(.35)}
 .card.dark{background:linear-gradient(180deg,#3b2a4a,#1c1326);color:#e9dcff}
+.card.horcrux{background:linear-gradient(180deg,#2b2f2b,#101410);color:#c8f7c5;border-color:#2e7d32!important;box-shadow:0 0 10px rgba(46,125,50,.6)}
+.card.h-gryffindor,.creature.h-gryffindor{border-color:#c0392b!important}
+.card.h-slytherin{border-color:#27ae60!important}
+.card.h-ravenclaw{border-color:#2e86de!important}
+.card.h-hufflepuff{border-color:#f1c40f!important}
+.card.hcard::before{content:'';position:absolute;inset:0;border-radius:7px;background:linear-gradient(135deg,rgba(255,255,255,.35),transparent 40%);pointer-events:none}
+.creature.silenced{filter:grayscale(.85)}
+.creature .hatchN{position:absolute;top:2px;right:3px;font-size:10px;font-weight:900}
+#revealStrip{display:flex;gap:4px;overflow-x:auto;padding:2px 2px 0;scrollbar-width:none}
+#revealStrip .mini{flex:0 0 auto;font-size:10.5px;background:linear-gradient(180deg,var(--parch),var(--parch2));color:var(--ink);border-radius:6px;padding:3px 6px;border:2px solid var(--common);white-space:nowrap}
+#revealStrip .lbl{flex:0 0 auto;font-size:11px;color:#a0e9ff;align-self:center}
+#hiddenReveal{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:radial-gradient(circle,rgba(40,10,60,.92),rgba(0,0,0,.96))}
+#hiddenReveal .hbox{text-align:center;padding:24px;max-width:min(380px,90vw);animation:hrIn .8s ease-out}
+#hiddenReveal .hsub{letter-spacing:6px;color:#b388ff;font-size:13px;margin-bottom:6px}
+#hiddenReveal h2{font-size:30px;margin:6px 0 12px;color:#fff;text-shadow:0 0 18px #b388ff,0 0 36px #7c4dff}
+#hiddenReveal p{font-size:14px;line-height:1.7;opacity:.9;margin:0 0 18px}
+@keyframes hrIn{from{opacity:0;transform:scale(.7);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
 .card.dark .tx{opacity:.95}
 .card .cost.cheap{background:radial-gradient(circle at 35% 35%,#fff59d,#e0a800);color:#3a2a00}
 .card.playable{box-shadow:0 0 0 2px #7dffa8,0 4px 12px rgba(0,0,0,.5)}
@@ -223,6 +258,8 @@ button{font-family:inherit;cursor:pointer}
     <div class="sub">🏰 기숙사</div>
     <div class="houses" id="housePick"></div>
     <div id="houseText"></div>
+    <button class="ghost" id="deckBtn">🎴 내 덱 만들기</button>
+    <div id="deckStatus"></div>
     <div class="sub">👥 친구와 대전</div>
     <button class="big" id="createBtn">방 만들기</button>
     <div class="joinRow"><input id="codeInput" inputmode="numeric" maxlength="4" placeholder="방 코드 4자리"><button class="diff" id="joinBtn">입장</button><button class="diff" id="watchBtn">👀 관전</button></div>
@@ -240,6 +277,21 @@ button{font-family:inherit;cursor:pointer}
   </div>
 </div>
 
+<!-- ===== 내 덱 만들기 ===== -->
+<div id="deckScreen" class="screen hidden">
+  <div class="dhead">
+    <button class="iconBtn" id="deckClose">← 메뉴</button>
+    <b id="deckCount">0 / 32</b>
+    <label class="duse"><input type="checkbox" id="deckUse"> 이 덱 사용</label>
+  </div>
+  <div class="dtools"><button class="iconBtn" id="deckAuto">🎲 자동 채우기</button><button class="iconBtn" id="deckClear">🗑️ 비우기</button><button class="big" id="deckSave">저장</button></div>
+  <div id="deckMsg"></div>
+  <div class="dsub">내 덱 <small>(누르면 1장 빠짐 · 기숙사 전용 3장은 자동으로 추가)</small></div>
+  <div id="deckList"></div>
+  <div class="dexFilter" id="deckFilter"></div>
+  <div id="deckPool"></div>
+</div>
+
 <!-- ===== 대기실 ===== -->
 <div id="lobby" class="screen menu hidden">
   <div class="panel" style="text-align:center">
@@ -253,6 +305,7 @@ button{font-family:inherit;cursor:pointer}
 <!-- ===== 게임 화면 ===== -->
 <div id="game" class="screen hidden">
   <div class="hero" id="enemyHero"></div>
+  <div id="revealStrip" class="hidden"></div>
   <div class="board" id="enemyBoard"></div>
   <div class="mid">
     <button class="iconBtn" id="homeBtn">🏠</button>
@@ -287,6 +340,7 @@ button{font-family:inherit;cursor:pointer}
   <div id="pickList"></div><button class="ghost" id="pickCancel">취소</button></div></div>
 <svg id="dragLayer" class="hidden"><defs><marker id="arrowHead" markerWidth="10" markerHeight="10" refX="6" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ffd36b"/></marker></defs>
   <line id="dragLine" x1="0" y1="0" x2="0" y2="0" stroke="#ffd36b" stroke-width="6" stroke-linecap="round" stroke-dasharray="2 12" marker-end="url(#arrowHead)"/></svg>
+<div id="hiddenReveal" class="hidden"><div class="hbox"><div class="hsub">✦ 히든 룰 발견 ✦</div><h2 id="hrTitle"></h2><p id="hrText"></p><button class="big" id="hrClose">계속</button></div></div>
 <div id="flash"></div>
 <div id="castBanner"></div>
 <div id="overlay" class="hidden"><div class="box"><h2 id="resTitle"></h2><p id="resSub"></p>
@@ -296,10 +350,12 @@ button{font-family:inherit;cursor:pointer}
 // =====================================================================
 // 설정값 — 숫자만 바꿔서 밸런스 조절
 // =====================================================================
-const CONFIG = { HERO_HP:30, DECK_SIZE:30, MAX_MANA:10, MAX_HAND:10, MAX_BOARD:5, TURN_SEC:60, START_HAND:4,
-  SECOND_EXTRA_CARD:true, SECOND_POTION:true, FIRST_TURN_DRAW:true };
+const GAME_VERSION = '2.0';
+const CONFIG = { HERO_HP:30, DECK_SIZE:35, MAX_MANA:10, MAX_HAND:10, MAX_BOARD:5, TURN_SEC:60, START_HAND:4,
+  SECOND_EXTRA_CARD:false, SECOND_POTION:true, FIRST_TURN_DRAW:false,
+  HORCRUX_DEPTH:11 };   // 일기장을 쓰면 나머지 호크룩스 6장이 덱 맨 위 몇 장 사이에 섞이는지 (작을수록 빨리 모임)
 // 기숙사 수치 (밸런스 조절용)
-const HOUSE_CFG = { gryffSpell:1, gryffAtk:1, slythChance:0.45, slythSteal:0, slythBite:2, ravenEvery:3, huffHp:1, huffHeal:1, huffHealEvery:2 };
+const HOUSE_CFG = { gryffSpell:1, gryffAtk:1, slythChance:0.45, slythSteal:0, slythBite:2, ravenEvery:3, huffHp:1, huffHeal:1, huffHealEvery:1 };
 
 // Firebase 설정 (3단계 온라인 대전에서 사용 — 지금은 비워둬도 됨)
 const firebaseConfig = {
@@ -336,8 +392,8 @@ const CARDS = [
   {id:'accio',      type:'spell', name:'아씨오',              cost:1, rarity:'rare',   icon:'🧲', color:'#ffd27a', target:'none',          effect:{tutor:1},        text:'내 덱에서 원하는 카드 1장을 가져옴'},
   {id:'obliviate',  type:'spell', name:'오블리비아테',        cost:3, rarity:'rare',   icon:'🌀', color:'#c58cff', target:'none',          effect:{discardEnemy:1, draw:1}, text:'상대 손패 1장을 무작위로 버리게 하고 카드 1장 뽑기'},
   {id:'engorgio',   type:'spell', name:'엔고지오',            cost:2, rarity:'common', icon:'🍄', color:'#ffb347', target:'myCreature',    effect:{buff:2},         text:'내 동물 하나에게 공격력 +2, 체력 +2'},
-  {id:'rennervate', type:'spell', name:'레너베이트',          cost:1, rarity:'common', icon:'💖', color:'#ff9ecf', target:'myCreature',    effect:{fullHeal:1, atkUp:2},     text:'내 동물 하나의 체력을 모두 회복 + 공격력 +2 + 석화 해제'},
-  {id:'patronum',   type:'spell', name:'익스펙토 패트로눔',   cost:4, rarity:'epic',   icon:'🦌', color:'#dfe9ff', target:'none',          effect:{summonToken:'patronus', unfreezeAll:1, cleanse:1, reclaim:1}, text:'은빛 수호령(2/4 도발) 소환 + 어둠의 마법 해제(크루시오·임페리오) + 석화 해제'},
+  {id:'rennervate', type:'spell', name:'레너베이트',          cost:1, rarity:'common', icon:'💖', color:'#ff9ecf', target:'myCreature',    effect:{fullHeal:1, atkUp:2, draw:1},     text:'내 동물 하나의 체력을 모두 회복 + 공격력 +2 + 석화 해제 + 카드 1장 뽑기'},
+  {id:'patronum',   type:'spell', name:'익스펙토 패트로눔',   cost:4, rarity:'epic',   icon:'🦌', color:'#dfe9ff', target:'none',          effect:{summonToken:'patronus', unfreezeAll:1, cleanse:1, reclaim:1, repel:1}, text:'은빛 수호령(2/4 도발) 소환 + 어둠의 마법 해제(크루시오·임페리오) + 석화 해제'},
   // ---- 신비한 동물 ----
   {id:'bowtruckle', type:'creature', name:'보우트러클', cost:1, rarity:'common', icon:'🌿', atk:1, hp:3, kw:['taunt'],   text:'도발: 먼저 공격받음'},
   {id:'grindylow',  type:'creature', name:'그린딜로우', cost:1, rarity:'common', icon:'🐙', atk:2, hp:1,                  text:'물속의 작은 장난꾸러기'},
@@ -355,15 +411,60 @@ const CARDS = [
   {id:'polyjuice',  type:'spell', sub:'item', name:'폴리주스 마법약', cost:5, rarity:'rare',  icon:'🧉', color:'#9ccc65', target:'enemyCreature', effect:{copy:1},           text:'상대 동물 하나를 그대로 복사해서 내 필드에 소환'},
   {id:'felix',      type:'spell', sub:'item', name:'펠릭스 펠리시스', cost:1, rarity:'epic',  icon:'🍀', color:'#ffd700', target:'none',          effect:{freeNext:1},       text:'이번 턴에 다음으로 내는 카드 1장의 비용 0'},
   {id:'wiggenweld', type:'spell', sub:'item', name:'위겐웰드 물약',   cost:2, rarity:'common',icon:'🧴', color:'#7dffa8', target:'none',          effect:{heal:6, cleanse:1}, text:'내 체력 6 회복 + 크루시오 해제'},
-  {id:'cloak',      type:'spell', sub:'item', name:'투명 망토',       cost:0, rarity:'rare',  icon:'🧥', color:'#b0bec5', target:'myCreature',    effect:{cloak:1, atkUp:2},          text:'내 동물 하나에게 공격력 +2, 공격하기 전까지 은신'},
+  {id:'cloak',      type:'spell', sub:'item', hallow:true, name:'투명 망토',       cost:0, rarity:'rare',  icon:'🧥', color:'#b0bec5', target:'myCreature',    effect:{cloak:1, atkUp:2},          text:'내 동물 하나에게 공격력 +2, 공격하기 전까지 은신'},
   // ---- 장비 (영웅에게 1개, 새로 끼우면 교체 / 익스펠리아르무스에 파괴) ----
-  {id:'elderwand',  type:'spell', sub:'equip', name:'딱총나무 지팡이', cost:1, rarity:'legendary', icon:'🪵', color:'#d7ccc8', target:'none', effect:{equip:'elderwand', equipDraw:1},          text:'장비: 장착할 때 카드 1장 뽑기 + 내 공격 주문 피해 +1'},
+  {id:'elderwand',  type:'spell', sub:'equip', hallow:true, name:'딱총나무 지팡이', cost:1, rarity:'legendary', icon:'🪵', color:'#d7ccc8', target:'none', effect:{equip:'elderwand', equipDraw:1},          text:'장비: 장착할 때 카드 1장 뽑기 + 내 공격 주문 피해 +1'},
   {id:'timeturner', type:'spell', sub:'equip', name:'시간 돌리개',     cost:1, rarity:'epic',      icon:'⏳', color:'#ffe082', target:'none', effect:{equip:'timeturner', uses:3, turnHeal:2, equipDraw:1}, text:'장비: 장착할 때 카드 1장 뽑기 + 내 턴 시작마다 체력 2 회복 (3턴)'},
   // ---- 어둠의 마법 (덱에 딱 1장, 강하지만 내 체력도 깎임) ----
   {id:'avada',   type:'spell', sub:'dark', dark:true, name:'아바다 케다브라', cost:9, rarity:'legendary', icon:'💀', color:'#33ff66', target:'enemyAny',      effect:{kill:1, heroDmg:10, selfDmg:5}, text:'동물 하나 즉사 / 영웅이면 피해 10. 대가: 내 체력 -5'},
   {id:'imperio',  type:'spell', sub:'dark', dark:true, name:'임페리오',        cost:9, rarity:'legendary', icon:'🕸️', color:'#9b59b6', target:'enemyCreature', effect:{steal:1, selfDmg:5},           text:'상대 동물 하나를 빼앗아 조종. 대가: 내 체력 -5'},
   {id:'crucio',   type:'spell', sub:'dark', dark:true, name:'크루시오',        cost:6, rarity:'legendary', icon:'⚡', color:'#e74c3c', target:'none',          effect:{curse:3, curseDmg:5, selfDmg:2}, text:'상대가 3턴 동안 턴 시작마다 피해 5. 대가: 내 체력 -2'},
+  // ---- v2.0 신규 동물 ----
+  {id:'dragonegg',  type:'creature', name:'드래곤 알',       cost:1, rarity:'common',    icon:'🥚', atk:0, hp:2, hatch:2, tribe:'dragon', text:'부화: 내 턴이 2번 지나면 새끼 드래곤(3/3)으로 변함'},
+  {id:'houseelf',   type:'creature', name:'집요정',          cost:1, rarity:'common',    icon:'🧝', atk:1, hp:1, onSummon:'mana', text:'소환할 때 이번 턴 마력 +1'},
+  {id:'dobby',      type:'creature', name:'도비',            cost:2, rarity:'legendary', icon:'🧦', atk:2, hp:2, onSummon:'dobby', text:'소환할 때 무작위 상대 동물 하나를 상대 손패로 돌려보냄'},
+  {id:'skrewt',     type:'creature', name:'폭탄꼬리 스크루트', cost:3, rarity:'rare',      icon:'🦂', atk:3, hp:3, onTurnStart:'skrewt', text:'내 턴 시작마다 폭발: 무작위 적에게 피해 2 (3번 중 1번은 자기가 맞음)'},
+  {id:'thestral',   type:'creature', name:'세스트랄',        cost:3, rarity:'rare',      icon:'🐴', atk:3, hp:2, kw:['stealth'], permaStealth:true, text:'공격하기 전까지 은신'},
+  {id:'ridgeback',  type:'creature', name:'노르웨이 리지백',  cost:4, rarity:'rare',      icon:'🐉', atk:3, hp:4, tribe:'dragon', onDeath:'fangs', text:'드래곤. 쓰러질 때 상대 영웅에게 피해 3'},
+  {id:'dementor',   type:'creature', name:'디멘터',          cost:5, rarity:'epic',      icon:'🌑', atk:3, hp:5, onTurnStart:'drain', text:'내 턴 시작마다 상대 체력 1을 빨아들여 내 체력 1 회복'},
+  {id:'acromantula',type:'creature', name:'아크로맨툴라',    cost:5, rarity:'epic',      icon:'🕷️', atk:3, hp:4, kw:['poison'], onDeath:'spiders', text:'독. 쓰러질 때 새끼 거미(1/1) 2마리 소환'},
+  {id:'giant',      type:'creature', name:'거인',            cost:7, rarity:'epic',      icon:'🦍', atk:8, hp:8, slow:true, text:'느림: 공격한 다음 내 턴에는 공격할 수 없음'},
+  {id:'horntail',   type:'creature', name:'헝가리 혼테일',   cost:8, rarity:'legendary', icon:'🐲', atk:7, hp:7, tribe:'dragon', onSummon:'horntail', flames:2, text:'드래곤. 소환할 때 무작위 적에게 피해 2를 2번'},
+  // ---- v2.0 신규 주문·물약·유물 ----
+  {id:'veritaserum',type:'spell', sub:'item',  name:'베리타세룸',         cost:1, rarity:'common',    icon:'🫗', color:'#a0e9ff', target:'none',          effect:{reveal:1, draw:1}, text:'이번 턴 동안 상대 손패를 봄 + 카드 1장 뽑기'},
+  {id:'portkey',    type:'spell', sub:'item',  name:'포트키',             cost:2, rarity:'rare',      icon:'🥾', color:'#c8a165', target:'none',          effect:{portkey:1},        text:'내 덱에서 무작위 동물 1마리를 바로 소환'},
+  {id:'fang',       type:'spell', sub:'item',  name:'바실리스크의 송곳니', cost:2, rarity:'rare',      icon:'🦷', color:'#d4e157', target:'none',          effect:{fang:1},           text:'상대 호크룩스 1개 파괴. 없으면 무작위 적 동물에게 피해 3'},
+  {id:'expulso',    type:'spell',              name:'익스펄소',           cost:3, rarity:'common',    icon:'💣', color:'#ff7043', target:'enemyCreature', effect:{dmg:4, splash:1},  text:'상대 동물 하나에게 피해 4, 양옆 동물에게 피해 1'},
+  {id:'amortentia', type:'spell', sub:'item',  name:'아모르텐시아',       cost:3, rarity:'epic',      icon:'💘', color:'#ff80ab', target:'enemyCreature', effect:{loan:1},           text:'상대 동물 하나를 다음 내 턴이 끝날 때까지 빼앗음'},
+  {id:'stone',      type:'spell', sub:'relic', name:'부활의 돌',          cost:3, rarity:'legendary', icon:'💎', color:'#b39ddb', target:'none',          effect:{resurrect:1}, hallow:true, text:'이번 판에 쓰러진 내 동물 중 가장 비싼 1마리를 체력 1로 되살림'},
+  // ---- 기숙사 전용 주문 (그 기숙사 덱에 자동으로 1장씩) ----
+  {id:'confringo',  type:'spell', house:'gryffindor', name:'콘프링고',            cost:2, rarity:'rare', icon:'☄️', color:'#ff5722', target:'enemyCreature', effect:{dmg:3, overflow:1}, text:'상대 동물 하나에게 피해 3. 남는 피해는 상대 영웅에게'},
+  {id:'dumbledore', type:'spell', house:'gryffindor', name:'덤블도어의 군대',      cost:5, rarity:'epic', icon:'✊', color:'#ffca28', target:'none',          effect:{summonMany:['student', 3]}, text:'학생 마법사(2/1, 돌진) 3마리 소환'},
+  {id:'sword',      type:'spell', house:'gryffindor', sub:'equip', name:'그리핀도르의 검', cost:4, rarity:'legendary', icon:'🗡️', color:'#ffd54f', target:'none', effect:{equip:'sword'}, text:'장비: 내 동물 공격력 +1. 내 동물이 상대 영웅을 때릴 때마다 상대 호크룩스 1개 파괴'},
+  {id:'serpensortia',type:'spell',house:'slytherin',  name:'세르펜소르티아',       cost:3, rarity:'rare', icon:'🐍', color:'#43a047', target:'none',          effect:{summonMany:['snake', 2]}, text:'독사(1/1, 독) 2마리 소환'},
+  {id:'sectumsempra',type:'spell',house:'slytherin',  name:'섹툼셈프라',           cost:3, rarity:'epic', icon:'🩸', color:'#c62828', target:'enemyAny',      effect:{dmg:3, bleed:1}, text:'적 하나에게 피해 3 + 다음 상대 턴 시작에 출혈 피해 1'},
+  {id:'legilimency',type:'spell', house:'slytherin',  name:'레질리먼시',           cost:3, rarity:'rare', icon:'🧠', color:'#9575cd', target:'none',          effect:{legil:1}, text:'상대 손패를 보고 1장을 골라 버리게 함'},
+  {id:'finite',     type:'spell', house:'ravenclaw',  name:'피니테 인칸타템',      cost:1, rarity:'rare', icon:'🚫', color:'#90caf9', target:'anyCreature',   effect:{silence:1, draw:1}, text:'동물 하나를 침묵 (강화·키워드·능력 제거) + 카드 1장 뽑기'},
+  {id:'priori',     type:'spell', house:'ravenclaw',  name:'프리오르 인칸타템',    cost:2, rarity:'epic', icon:'🔁', color:'#64b5f6', target:'none',          effect:{priori:1, draw:1}, text:'상대가 마지막으로 쓴 주문을 내 손패에 복사 + 카드 1장 뽑기'},
+  {id:'quill',      type:'spell', house:'ravenclaw',  sub:'equip', name:'로웨나의 깃펜', cost:2, rarity:'legendary', icon:'✒️', color:'#42a5f5', target:'none', effect:{equip:'quill', equipDraw:1}, text:'장비: 장착할 때 카드 1장 뽑기 + 내 주문 비용 -1 (최소 1)'},
+  {id:'herbivicus', type:'spell', house:'hufflepuff', name:'헤르비비쿠스',         cost:2, rarity:'rare', icon:'🌱', color:'#8bc34a', target:'none',          effect:{summonMany:['mandrake', 2]}, text:'맨드레이크(0/2, 도발) 2마리 소환. 쓰러지면 비명: 상대 동물 전체 피해 1'},
+  {id:'helga',      type:'spell', house:'hufflepuff', name:'헬가의 축복',          cost:2, rarity:'epic', icon:'🍯', color:'#ffb300', target:'none',          effect:{teamBuff:1}, text:'내 동물 전체 공격력 +1, 체력 +1'},
+  {id:'protegomax', type:'spell', house:'hufflepuff', name:'프로테고 막시마',      cost:4, rarity:'legendary', icon:'🏰', color:'#81d4fa', target:'none', effect:{teamHp:2, shield:2}, text:'내 동물 전체 체력 +2 + 내 영웅 프로테고 +2'},
+  // ---- 호크룩스 (일기장만 덱에 들어감, 나머지는 일기장을 쓰면 나타남) ----
+  {id:'diary',   type:'spell', sub:'horcrux', name:'톰 리들의 일기장', cost:3, rarity:'legendary', icon:'📓', color:'#4a148c', target:'none', effect:{horcrux:'diary', selfDmg:2, draw:1}, text:'톰 리들의 기억이 깨어난다… 내 체력 -2, 카드 1장 뽑기'},
+  {id:'ring',    type:'spell', sub:'horcrux', token:true, secret:true, name:'곤트의 반지',      cost:1, rarity:'epic', icon:'💍', color:'#6a1b9a', target:'none', effect:{horcrux:'ring', draw:2}, text:'호크룩스. 카드 2장 뽑기'},
+  {id:'locket',  type:'spell', sub:'horcrux', token:true, secret:true, name:'슬리데린의 로켓',  cost:1, rarity:'epic', icon:'📿', color:'#2e7d32', target:'none', effect:{horcrux:'locket', locket:3}, text:'호크룩스. 무작위 상대 동물 공격력 -3'},
+  {id:'cup',     type:'spell', sub:'horcrux', token:true, secret:true, name:'후플푸프의 잔',    cost:1, rarity:'epic', icon:'🏆', color:'#f9a825', target:'none', effect:{horcrux:'cup', heal:4}, text:'호크룩스. 체력 4 회복'},
+  {id:'diadem',  type:'spell', sub:'horcrux', token:true, secret:true, name:'래번클로의 보관',  cost:1, rarity:'epic', icon:'👑', color:'#1565c0', target:'none', effect:{horcrux:'diadem', spellDiscount:3}, text:'호크룩스. 이번 턴 다음 주문 비용 -3'},
+  {id:'naginicard',type:'spell', sub:'horcrux', token:true, secret:true, name:'내기니',        cost:1, rarity:'epic', icon:'🐍', color:'#33691e', target:'none', effect:{horcrux:'nagini', summonMany:['nagini', 1]}, text:'호크룩스. 내기니(3/3, 독) 소환'},
+  {id:'scar',    type:'spell', sub:'horcrux', token:true, secret:true, name:'번개 흉터',        cost:1, rarity:'legendary', icon:'⚡', color:'#ffeb3b', target:'none', effect:{horcrux:'scar'}, text:'마지막 조각. 다른 호크룩스 6개를 모은 뒤에만 낼 수 있음'},
   // ---- 특수(덱에 안 들어감) ----
+  {id:'babydragon', type:'creature', name:'새끼 드래곤', cost:3, rarity:'rare',   icon:'🐉', atk:3, hp:3, tribe:'dragon', token:true, text:'드래곤 알에서 부화했다'},
+  {id:'babyspider', type:'creature', name:'새끼 거미',   cost:1, rarity:'common', icon:'🕷️', atk:1, hp:1, token:true, text:'아크로맨툴라의 새끼'},
+  {id:'student',    type:'creature', name:'학생 마법사', cost:1, rarity:'common', icon:'🧑‍🎓', atk:2, hp:1, kw:['charge'], token:true, text:'돌진. 덤블도어의 군대'},
+  {id:'snake',      type:'creature', name:'독사',        cost:1, rarity:'common', icon:'🐍', atk:1, hp:1, kw:['poison'], token:true, text:'독. 세르펜소르티아로 소환됨'},
+  {id:'mandrake',   type:'creature', name:'맨드레이크',  cost:1, rarity:'common', icon:'🌱', atk:0, hp:2, kw:['taunt'], onDeath:'mandrake', token:true, text:'도발. 쓰러지면 비명: 상대 동물 전체 피해 1'},
+  {id:'nagini',     type:'creature', name:'내기니',      cost:3, rarity:'epic',   icon:'🐍', atk:3, hp:3, kw:['poison'], token:true, text:'독. 볼드모트의 뱀'},
   {id:'patronus',   type:'creature', name:'은빛 수호령', cost:0, rarity:'epic',  icon:'🦌', atk:2, hp:4, kw:['taunt'], token:true, text:'도발: 익스펙토 패트로눔으로 소환됨'},
   {id:'luckpotion', type:'spell', name:'행운의 물약', cost:0, rarity:'rare', icon:'🧪', color:'#ffd84d', target:'none', effect:{mana:1}, token:true, text:'이번 턴 마력 +1 (후공 보너스)'},
 ];
@@ -373,7 +474,7 @@ const HOUSES = {
   gryffindor: { name:'그리핀도르', icon:'🦁', color:'#c0392b', text:'공격 주문 피해 +1, 내 동물 공격력 +1' },
   slytherin:  { name:'슬리데린',   icon:'🐍', color:'#27ae60', text:'상대가 카드를 낼 때마다 45% 확률로 독니: 상대에게 피해 2' },
   ravenclaw:  { name:'래번클로',   icon:'🦅', color:'#2e86de', text:'3턴마다 카드 1장 추가로 뽑기 (덱이 비면 효과 없음)' },
-  hufflepuff: { name:'후플푸프',   icon:'🦡', color:'#f1c40f', text:'내 동물 체력 +1, 2턴마다 체력 1 회복' },
+  hufflepuff: { name:'후플푸프',   icon:'🦡', color:'#f1c40f', text:'내 동물 체력 +1, 턴 시작 때 체력 1 회복' },
 };
 const HOUSE_IDS = Object.keys(HOUSES);
 
@@ -388,17 +489,41 @@ function rand(s){ s.rng = (s.rng + 0x6D2B79F5) | 0; let t = s.rng;
 function randInt(s, n){ return Math.floor(rand(s) * n); }
 function shuffle(s, a){ for (let i = a.length - 1; i > 0; i--){ const j = randInt(s, i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
-function buildDeck(s){
+// 덱 = 기숙사 전용 3장 + (직접 만든 덱 32장 | 무작위: 어둠의 마법 1장 + 일반 카드)
+function cardLimit(d){ return d.rarity === 'legendary' ? 1 : 2; }
+function poolCards(){ return CARDS.filter(c => !c.token && !c.house); }       // 덱에 넣을 수 있는 카드 (어둠의 마법 포함)
+function houseCards(h){ return CARDS.filter(c => c.house === h).map(c => c.id); }
+function customDeckSize(){ return CONFIG.DECK_SIZE - 3; }
+function validateDeck(ids){
+  if (!Array.isArray(ids)) return '덱이 없어요';
+  if (ids.length !== customDeckSize()) return `카드를 ${customDeckSize()}장 골라야 해요 (지금 ${ids.length}장)`;
+  const cnt = {}; let dark = 0;
+  for (const id of ids){
+    const d = CARD[id];
+    if (!d || d.token || d.house) return '넣을 수 없는 카드가 있어요';
+    cnt[id] = (cnt[id] || 0) + 1;
+    if (cnt[id] > cardLimit(d)) return `${d.name}은(는) ${cardLimit(d)}장까지만 넣을 수 있어요`;
+    if (d.dark) dark++;
+  }
+  if (dark > 1) return '어둠의 마법은 1장까지만 넣을 수 있어요';
+  return null;
+}
+function randomDeckIds(s){
   const pool = [];
-  for (const c of CARDS){ if (c.token || c.dark) continue; const n = c.rarity === 'legendary' ? 1 : 2; for (let i = 0; i < n; i++) pool.push(c.id); }
-  const base = pool.slice();
-  while (pool.length < CONFIG.DECK_SIZE - 1) pool.push(base[randInt(s, base.length)]);
+  for (const c of poolCards()){ if (c.dark) continue; for (let i = 0; i < cardLimit(c); i++) pool.push(c.id); }
   shuffle(s, pool);
+  const need = customDeckSize() - 1;
+  const ids = pool.slice(0, need);
   const darks = CARDS.filter(c => c.dark);
-  const deck = pool.slice(0, CONFIG.DECK_SIZE - 1);
-  deck.push(darks[randInt(s, darks.length)].id);          // 어둠의 마법은 덱에 딱 1장
-  shuffle(s, deck);
-  return deck.map(id => ({ uid: s.nextUid++, id }));
+  ids.push(darks[randInt(s, darks.length)].id);          // 어둠의 마법은 덱에 딱 1장
+  return ids;
+}
+function buildDeck(s, pp){
+  const ids = (pp && pp.deck && !validateDeck(pp.deck)) ? pp.deck.slice() : randomDeckIds(s);
+  if (pp && HOUSES[pp.house]) ids.push(...houseCards(pp.house));
+  while (ids.length < CONFIG.DECK_SIZE) ids.push(poolCards().filter(c => !c.dark)[randInt(s, poolCards().length - 3)].id);
+  shuffle(s, ids);
+  return ids.map(id => ({ uid: s.nextUid++, id }));
 }
 
 function addLog(s, msg, cls){ s.log.push({ msg, cls: cls || '' }); if (s.log.length > 120) s.log.shift(); }
@@ -408,9 +533,10 @@ function newGame(opts){
   for (const pp of opts.players){
     s.players.push({ name:pp.name, isAI:!!pp.isAI, aiDiff:pp.aiDiff || null, avatar:pp.avatar || '🧙', hp:CONFIG.HERO_HP, shield:0,
       house: HOUSES[pp.house] ? pp.house : null, turnsTaken:0, equip:null, curse:null, freeNext:false,
+      horcrux:[], horcruxLost:0, hallows:[], masterOfDeath:false, graveyard:[], lastSpell:null, spellDiscount:0, bleed:0, revealTurn:-1,
       maxMana:0, mana:0, manaDebt:0, deck:[], hand:[], board:[], fatigue:0, pendingRevive:[] });
   }
-  s.players.forEach(p => p.deck = buildDeck(s));
+  s.players.forEach((p, i) => p.deck = buildDeck(s, opts.players[i]));
   s.turn = randInt(s, 2);
   const first = s.turn, second = 1 - first;
   for (let i = 0; i < CONFIG.START_HAND; i++) drawCard(s, first);
@@ -448,6 +574,29 @@ function startTurn(s){
     if (!c.cloaked) c.stealth = false;
     if (c.frozen > 0){ c.canAttack = false; c.frozen--; c.frozenNow = true; }
     else { c.canAttack = true; c.frozenNow = false; }
+    if (c.tired){ c.canAttack = false; c.tired = false; }          // 거인: 공격한 다음 턴은 쉼
+  }
+  // 부화
+  for (let i = 0; i < p.board.length; i++){
+    const c = p.board[i];
+    if (c.hatch > 0 && --c.hatch === 0){
+      const baby = makeCreature(s, pi, 'babydragon'); baby.canAttack = true;
+      p.board[i] = baby; s.events.push({ type:'summon', uid:baby.uid });
+      addLog(s, `🐣 드래곤 알이 부화했다! 새끼 드래곤 등장`);
+    }
+  }
+  // 출혈
+  for (const c of p.board) if (c.bleed){ addLog(s, `🩸 ${CARD[c.id].name} 출혈 피해 ${c.bleed}`); damageCreature(s, pi, c, c.bleed); c.bleed = 0; }
+  if (p.bleed){ addLog(s, `🩸 ${p.name} 출혈 피해 ${p.bleed}`); loseHp(s, pi, p.bleed); p.bleed = 0; }
+  // 턴 시작 능력
+  for (const c of [...p.board]){
+    if (c.silenced || c.hp <= 0) continue;
+    const d = CARD[c.id];
+    if (d.onTurnStart === 'drain'){ addLog(s, `🌑 디멘터가 ${s.players[1 - pi].name}의 행복을 빨아들인다`); loseHp(s, 1 - pi, 1); healHero(s, pi, 1); }
+    if (d.onTurnStart === 'skrewt'){
+      if (rand(s) < 1 / 3){ addLog(s, `💥 스크루트가 제 꼬리에 데었다! (피해 2)`); damageCreature(s, pi, c, 2); }
+      else randomEnemyHit(s, pi, 2, '💥 스크루트 폭발');
+    }
   }
   for (const id of p.pendingRevive){
     if (p.board.length < CONFIG.MAX_BOARD){
@@ -457,6 +606,7 @@ function startTurn(s){
   }
   p.pendingRevive = [];
   if (s.turnNo > 1 || CONFIG.FIRST_TURN_DRAW) drawCard(s, pi);   // 맨 첫 턴의 선공은 드로우 없음 (설정으로 변경 가능)
+  if (p.masterOfDeath && p.deck.length){ addLog(s, `💀 죽음의 주인: 카드 1장 더 뽑기`); drawCard(s, pi); }
   if (p.house === 'ravenclaw' && p.turnsTaken % HOUSE_CFG.ravenEvery === 0 && p.deck.length){ addLog(s, `🦅 래번클로의 지혜: 카드 1장 더 뽑기`); drawCard(s, pi); }
   if (p.house === 'hufflepuff' && HOUSE_CFG.huffHeal && p.hp < CONFIG.HERO_HP && p.turnsTaken % (HOUSE_CFG.huffHealEvery || 1) === 0) healHero(s, pi, HOUSE_CFG.huffHeal);
   if (p.equip && p.equip.id === 'timeturner'){
@@ -476,15 +626,41 @@ function startTurn(s){
   cleanup(s);
 }
 
-function summon(s, pi, id){
+function makeCreature(s, pi, id){
   const d = CARD[id], p = s.players[pi], kw = d.kw || [];
   const c = { uid:s.nextUid++, id, atk:d.atk, hp:d.hp, maxHp:d.hp,
-    taunt:kw.includes('taunt'), charge:kw.includes('charge'), stealth:kw.includes('stealth'),
+    taunt:kw.includes('taunt'), charge:kw.includes('charge'), stealth:kw.includes('stealth'), poison:kw.includes('poison'),
     canAttack:kw.includes('charge'), frozen:0, frozenNow:false, rebirthUsed:false };
+  if (d.permaStealth) c.cloaked = true;
+  if (d.hatch) c.hatch = d.hatch;
   if (p.house === 'hufflepuff'){ c.hp += HOUSE_CFG.huffHp; c.maxHp += HOUSE_CFG.huffHp; }
   if (p.house === 'gryffindor' && HOUSE_CFG.gryffAtk) c.atk += HOUSE_CFG.gryffAtk;
+  if (p.equip && p.equip.id === 'sword'){ c.atk++; c.swordBuff = true; }
+  return c;
+}
+function randomEnemyHit(s, pi, dmg, label){            // 무작위 적(영웅 포함)에게 피해
+  const ei = 1 - pi, e = s.players[ei];
+  const pool = [null, ...e.board.filter(x => !x.stealth && x.hp > 0)];
+  const t = pool[randInt(s, pool.length)];
+  if (!t){ addLog(s, `${label} → ${e.name} (피해 ${dmg})`); damageHero(s, ei, dmg); }
+  else { addLog(s, `${label} → ${CARD[t.id].name} (피해 ${dmg})`); damageCreature(s, ei, t, dmg); }
+}
+function summon(s, pi, id){
+  const d = CARD[id], p = s.players[pi];
+  const c = makeCreature(s, pi, id);
   p.board.push(c);
   s.events.push({ type:'summon', uid:c.uid });
+  if (d.onSummon === 'mana'){ p.mana = Math.min(CONFIG.MAX_MANA, p.mana + 1); addLog(s, `🧝 집요정이 일을 도와준다 (마력 +1)`); }
+  if (d.onSummon === 'dobby'){
+    const e = s.players[1 - pi], vis = e.board.filter(x => !x.stealth);
+    if (vis.length){
+      const t = vis[randInt(s, vis.length)];
+      e.board = e.board.filter(x => x !== t);
+      if (e.hand.length < CONFIG.MAX_HAND) e.hand.push({ uid:t.uid, id:t.id });
+      addLog(s, `🧦 도비가 손가락을 튕겼다! ${CARD[t.id].name}이(가) 손패로 사라졌다`);
+    }
+  }
+  if (d.onSummon === 'horntail'){ for (let i = 0; i < (d.flames || 3); i++) randomEnemyHit(s, pi, 2, '🐲 혼테일의 불꽃'); }
   if (d.onSummon === 'grow'){
     const bonus = CONFIG.MAX_BOARD - p.board.length;
     if (bonus > 0){ c.hp += bonus; c.maxHp += bonus; addLog(s, `🐍 오캐미가 공간을 채우며 자라났다 (체력 +${bonus})`); }
@@ -519,7 +695,41 @@ function loseHp(s, pi, amt){                  // 방어막을 무시하는 피�
   s.events.push({ type:'dmg', pi, hero:true, amount:amt });
 }
 function spellBonus(p){ return (p.house === 'gryffindor' ? HOUSE_CFG.gryffSpell : 0) + (p.equip && p.equip.id === 'elderwand' ? 1 : 0); }
-function effCost(p, d){ return p.freeNext ? 0 : d.cost; }
+function effCost(p, d){
+  if (p.freeNext) return 0;
+  let c = d.cost;
+  if (d.type === 'spell'){
+    if (p.equip && p.equip.id === 'quill' && c > 1) c--;
+    if (p.spellDiscount && c > 0) c = Math.max(0, c - p.spellDiscount);
+  }
+  return c;
+}
+function findCreature(s, uid){
+  for (let i = 0; i < 2; i++){ const c = s.players[i].board.find(x => x.uid === uid); if (c) return { c, owner:i }; }
+  return null;
+}
+function silence(c){
+  const d = CARD[c.id];
+  if (c.frozenNow) c.canAttack = true;
+  Object.assign(c, { silenced:true, atk:d.atk, maxHp:d.hp, taunt:false, charge:false, stealth:false, cloaked:false, poison:false,
+    frozen:0, frozenNow:false, hatch:0, bleed:0, swordBuff:false, tired:false, rebirthUsed:true });
+  c.hp = Math.min(c.hp, c.maxHp);
+}
+function setEquip(s, pi, eq){                          // 장비 교체/파괴 (그리핀도르의 검 효과 정리)
+  const p = s.players[pi];
+  if (p.equip && p.equip.id === 'sword') for (const c of p.board) if (c.swordBuff){ c.atk = Math.max(0, c.atk - 1); c.swordBuff = false; }
+  p.equip = eq;
+  if (eq && eq.id === 'sword') for (const c of p.board) if (!c.swordBuff){ c.atk++; c.swordBuff = true; }
+}
+function destroyHorcrux(s, pi){
+  const p = s.players[pi];
+  if (!p.horcrux.length) return false;
+  const id = p.horcrux.pop(); p.horcruxLost++;
+  addLog(s, `🦷 ${p.name}의 호크룩스 ${CARD[id].name}이(가) 파괴됐다! (${p.horcrux.length}/7)`);
+  s.events.push({ type:'horcruxBreak', pi });
+  return true;
+}
+function hiddenEvent(s, key, pi){ s.events.push({ type:'hidden', key, pi }); }
 function damageCreature(s, pi, c, amt){
   if (amt <= 0 || !c) return;
   c.hp -= amt;
@@ -527,16 +737,27 @@ function damageCreature(s, pi, c, amt){
 }
 
 function cleanup(s){
-  s.players.forEach(p => {
-    const dead = p.board.filter(c => c.hp <= 0);
-    if (!dead.length) return;
-    p.board = p.board.filter(c => c.hp > 0);
-    for (const c of dead){
-      const d = CARD[c.id];
-      addLog(s, `💀 ${p.name}의 ${d.name}이(가) 쓰러졌다`);
-      if (d.rebirth && !c.rebirthUsed){ p.pendingRevive.push(c.id); addLog(s, `🔥 불사조의 재가 빛난다… 다음 턴에 부활!`); }
-    }
-  });
+  for (let loop = 0; loop < 10; loop++){                 // '쓰러질 때' 효과가 또 다른 동물을 쓰러뜨릴 수 있어서 반복
+    let any = false;
+    s.players.forEach((p, pi) => {
+      const dead = p.board.filter(c => c.hp <= 0);
+      if (!dead.length) return;
+      any = true;
+      p.board = p.board.filter(c => c.hp > 0);
+      for (const c of dead){
+        const d = CARD[c.id];
+        addLog(s, `💀 ${p.name}의 ${d.name}이(가) 쓰러졌다`);
+        const owner = c.loanFrom !== undefined ? s.players[c.loanFrom] : c.imperioFrom !== undefined ? s.players[c.imperioFrom] : p;
+        if (!d.token) owner.graveyard.push(c.id);
+        if (c.silenced) continue;
+        if (d.rebirth && !c.rebirthUsed){ p.pendingRevive.push(c.id); addLog(s, `🔥 불사조의 재가 빛난다… 다음 턴에 부활!`); }
+        if (d.onDeath === 'fangs'){ addLog(s, `🐉 리지백의 독니! ${s.players[1 - pi].name}에게 피해 3`); damageHero(s, 1 - pi, 3); }
+        if (d.onDeath === 'spiders'){ for (let i = 0; i < 2 && p.board.length < CONFIG.MAX_BOARD; i++) summon(s, pi, 'babyspider'); addLog(s, `🕷️ 새끼 거미들이 기어 나왔다`); }
+        if (d.onDeath === 'mandrake'){ addLog(s, `🌱 맨드레이크의 비명! 상대 동물 전체 피해 1`); for (const x of [...s.players[1 - pi].board]) damageCreature(s, 1 - pi, x, 1); }
+      }
+    });
+    if (!any) break;
+  }
   if (s.winner === null){
     const d0 = s.players[0].hp <= 0, d1 = s.players[1].hp <= 0;
     if (d0 && d1) s.winner = 'draw'; else if (d0) s.winner = 1; else if (d1) s.winner = 0;
@@ -556,6 +777,7 @@ function validTargets(s, pi, mode){
   if (mode === 'enemyAny') return [{ kind:'hero' }, ...cr];
   if (mode === 'enemyCreature') return cr;
   if (mode === 'myCreature') return s.players[pi].board.map(c => ({ kind:'creature', uid:c.uid }));
+  if (mode === 'anyCreature') return cr.concat(s.players[pi].board.map(c => ({ kind:'creature', uid:c.uid })));
   return [];
 }
 function sameTarget(a, b){ return !!a && !!b && a.kind === b.kind && (a.kind === 'hero' || a.uid === b.uid); }
@@ -565,11 +787,89 @@ function unfreeze(c){ if (c.frozen > 0 || c.frozenNow){ if (c.frozenNow) c.canAt
 function castSpell(s, pi, d, target, choice){
   const p = s.players[pi], ei = 1 - pi, e = s.players[ei], fx = d.effect;
   const side = d.target === 'myCreature' ? p : e;
-  const tc = target && target.kind === 'creature' ? side.board.find(c => c.uid === target.uid) : null;
+  let tc = target && target.kind === 'creature' ? side.board.find(c => c.uid === target.uid) : null;
+  if (!tc && target && target.kind === 'creature' && d.target === 'anyCreature'){ const f = findCreature(s, target.uid); if (f) tc = f.c; }
   const bonus = spellBonus(p);
-  if (fx.breakEquip && e.equip){ addLog(s, `🪄 ${e.name}의 ${CARD[e.equip.id].name}이(가) 날아가 부서졌다!`); e.equip = null; }
+  const tcHpBefore = tc ? Math.max(0, tc.hp) : 0;
+  const boardIdx = tc ? e.board.indexOf(tc) : -1;
+  if (fx.breakEquip && e.equip){ addLog(s, `🪄 ${e.name}의 ${CARD[e.equip.id].name}이(가) 날아가 부서졌다!`); setEquip(s, ei, null); }
   if (fx.dmg){ if (target.kind === 'hero') damageHero(s, ei, fx.dmg + bonus); else damageCreature(s, ei, tc, fx.dmg + bonus); }
-  if (fx.selfDmg){ addLog(s, `🩸 어둠의 마법의 대가: ${p.name} 체력 -${fx.selfDmg}`); loseHp(s, pi, fx.selfDmg); }
+  if (fx.selfDmg){ addLog(s, fx.horcrux ? `🩸 영혼이 찢어지는 고통: ${p.name} 체력 -${fx.selfDmg}` : `🩸 어둠의 마법의 대가: ${p.name} 체력 -${fx.selfDmg}`); loseHp(s, pi, fx.selfDmg); }
+  if (fx.overflow && tc){ const over = fx.dmg + bonus - tcHpBefore; if (over > 0){ addLog(s, `☄️ 남은 불꽃이 ${e.name}에게 튄다 (피해 ${over})`); damageHero(s, ei, over); } }
+  if (fx.splash && boardIdx >= 0){ for (const j of [boardIdx - 1, boardIdx + 1]){ const x = e.board[j]; if (x) damageCreature(s, ei, x, fx.splash); } }
+  if (fx.bleed && target){ if (target.kind === 'hero') e.bleed += fx.bleed; else if (tc) tc.bleed = (tc.bleed || 0) + fx.bleed; }
+  if (fx.summonMany){ const [tid, n] = fx.summonMany; for (let i = 0; i < n && p.board.length < CONFIG.MAX_BOARD; i++) summon(s, pi, tid); }
+  if (fx.teamBuff){ for (const c of p.board){ c.atk += fx.teamBuff; c.hp += fx.teamBuff; c.maxHp += fx.teamBuff; s.events.push({ type:'buff', pi, uid:c.uid, text:`+${fx.teamBuff}/+${fx.teamBuff}` }); } }
+  if (fx.teamHp){ for (const c of p.board){ c.hp += fx.teamHp; c.maxHp += fx.teamHp; s.events.push({ type:'buff', pi, uid:c.uid, text:`+0/+${fx.teamHp}` }); } }
+  if (fx.silence && tc){ silence(tc); addLog(s, `🚫 ${CARD[tc.id].name}의 모든 마법이 풀렸다 (침묵)`); }
+  if (fx.reveal){ p.revealTurn = s.turnNo; addLog(s, `🫗 ${p.name}이(가) ${e.name}의 손패를 들여다본다`); }
+  if (fx.legil && e.hand.length){
+    const k = Math.max(0, e.hand.findIndex(c => c.uid === choice));
+    const lost = e.hand.splice(k, 1)[0];
+    addLog(s, `🧠 레질리먼시! ${e.name}의 ${CARD[lost.id].name} 카드를 지워 버렸다`);
+  }
+  if (fx.priori){
+    if (e.lastSpell && p.hand.length < CONFIG.MAX_HAND){ p.hand.push({ uid:s.nextUid++, id:e.lastSpell }); addLog(s, `🔁 프리오르 인칸타템! ${CARD[e.lastSpell].name}을(를) 복사했다`); }
+  }
+  if (fx.portkey){
+    const idx = p.deck.map((c, i) => CARD[c.id].type === 'creature' ? i : -1).filter(i => i >= 0);
+    if (idx.length && p.board.length < CONFIG.MAX_BOARD){
+      const got = p.deck.splice(idx[randInt(s, idx.length)], 1)[0];
+      addLog(s, `🥾 포트키를 타고 ${CARD[got.id].name}이(가) 나타났다!`); summon(s, pi, got.id);
+    }
+  }
+  if (fx.fang){
+    if (!destroyHorcrux(s, ei)){
+      const vis = e.board.filter(x => !x.stealth);
+      if (vis.length){ const t = vis[randInt(s, vis.length)]; addLog(s, `🦷 송곳니가 ${CARD[t.id].name}을(를) 물었다 (피해 3)`); damageCreature(s, ei, t, 3); }
+    }
+  }
+  if (fx.loan && tc){
+    e.board = e.board.filter(c => c !== tc);
+    tc.canAttack = false; tc.loanFrom = ei; tc.loanEnds = p.turnsTaken + 1; tc.stealth = false;
+    p.board.push(tc);
+    addLog(s, `💘 ${CARD[tc.id].name}이(가) 사랑의 묘약에 빠져 ${p.name}을(를) 따른다`);
+  }
+  if (fx.resurrect){
+    const best = p.graveyard.slice().sort((a, b) => CARD[b].cost - CARD[a].cost)[0];
+    if (best && p.board.length < CONFIG.MAX_BOARD){
+      p.graveyard.splice(p.graveyard.indexOf(best), 1);
+      const c = summon(s, pi, best); c.hp = 1;
+      addLog(s, `💎 부활의 돌이 빛난다… ${CARD[best].name}이(가) 돌아왔다`);
+    } else addLog(s, `💎 부활의 돌이 희미하게 빛났지만 아무도 돌아오지 않았다`);
+  }
+  if (fx.locket){ const vis = e.board.filter(x => !x.stealth); if (vis.length){ const t = vis[randInt(s, vis.length)]; t.atk = Math.max(0, t.atk - fx.locket); addLog(s, `📿 로켓의 속삭임에 ${CARD[t.id].name}의 기운이 빠진다 (공격력 -${fx.locket})`); } }
+  if (fx.spellDiscount) p.spellDiscount += fx.spellDiscount;
+  if (fx.repel){                                          // 히든 룰: 익스펙토 패트로눔 vs 디멘터
+    const dem = e.board.filter(c => c.id === 'dementor');
+    if (dem.length){
+      e.board = e.board.filter(c => c.id !== 'dementor');
+      addLog(s, `🦌✨ 은빛 수호령이 디멘터 ${dem.length}마리를 몰아냈다!`);
+      for (let i = 0; i < dem.length && p.board.length < CONFIG.MAX_BOARD - 1; i++) summon(s, pi, 'patronus');
+      hiddenEvent(s, 'patronus', pi);
+    }
+  }
+  if (fx.horcrux){
+    const broken = p.horcruxLost > 0;
+    if (fx.horcrux === 'diary'){
+      const rest = ['ring', 'locket', 'cup', 'diadem', 'naginicard', 'scar'];
+      for (const id of rest){
+        const depth = Math.min(CONFIG.HORCRUX_DEPTH, p.deck.length);
+        p.deck.splice(p.deck.length - randInt(s, depth + 1), 0, { uid:s.nextUid++, id });   // 덱 위쪽(배열 끝)에 끼워 넣음
+      }
+      addLog(s, `📓 일기장 속 기억이 속삭인다… 무언가가 ${p.name}의 덱에 숨어들었다`);
+    }
+    if (!(fx.horcrux === 'scar' && broken)){
+      p.horcrux.push(d.id);
+      addLog(s, `💀 ${p.name}이(가) 호크룩스를 손에 넣었다 (${p.horcrux.length}/7)`);
+      s.events.push({ type:'horcrux', pi, n:p.horcrux.length });
+    } else drawCard(s, pi);
+    if (p.horcrux.length >= 7 && s.winner === null){
+      s.winner = pi;
+      addLog(s, `🐍💀 영혼의 일곱 조각이 모두 모였다! ${p.name}의 승리!`, 'turnline');
+      hiddenEvent(s, 'horcrux', pi);
+    }
+  }
   if (fx.kill){
     if (target.kind === 'hero') damageHero(s, ei, fx.heroDmg);
     else if (tc){ addLog(s, `💀 ${CARD[tc.id].name}이(가) 녹색 섬광에 쓰러졌다`); damageCreature(s, ei, tc, Math.max(1, tc.hp)); }
@@ -590,7 +890,7 @@ function castSpell(s, pi, d, target, choice){
   if (fx.atkUp && tc){ tc.atk += fx.atkUp; s.events.push({ type:'buff', pi, uid:tc.uid, text:`+${fx.atkUp}/+0` }); }
   if (fx.cloak && tc){ tc.stealth = true; tc.cloaked = true; addLog(s, `🧥 ${CARD[tc.id].name}이(가) 투명 망토를 뒤집어썼다`); }
   if (fx.equip){
-    p.equip = { id:fx.equip, uses:fx.uses || 0 };
+    setEquip(s, pi, { id:fx.equip, uses:fx.uses || 0 });
     if (fx.equipDraw) for (let i = 0; i < fx.equipDraw; i++) drawCard(s, pi);
     addLog(s, `${d.icon} ${p.name}이(가) ${d.name}을(를) 장착했다`);
   }
@@ -631,7 +931,7 @@ function castSpell(s, pi, d, target, choice){
   if (fx.heal){ const h = Math.min(fx.heal, CONFIG.HERO_HP - p.hp); p.hp += h; s.events.push({ type:'heal', pi, hero:true, amount:h }); }
   if (fx.aoeCreatures){ for (const c of [...e.board]) damageCreature(s, ei, c, fx.aoeCreatures + bonus); }
   if (fx.freeze && tc){ tc.frozen = fx.freeze; tc.canAttack = false; addLog(s, `🗿 ${CARD[tc.id].name}이(가) 돌처럼 굳었다`); }
-  if (fx.bounce && tc){
+  if (fx.bounce && tc && e.board.includes(tc)){
     e.board = e.board.filter(c => c !== tc);
     if (e.hand.length < CONFIG.MAX_HAND){ e.hand.push({ uid:tc.uid, id:tc.id }); addLog(s, `🪶 ${CARD[tc.id].name}이(가) 둥실 떠올라 손패로 돌아갔다`); }
     else addLog(s, `🪶 ${CARD[tc.id].name}이(가) 하늘 멀리 날아가 사라졌다`);
@@ -662,11 +962,16 @@ function applyAction(s, pi, a){
     const d = CARD[p.hand[hi].id];
     const cost = effCost(p, d);
     if (cost > p.mana) return err('마력이 부족해요');
-    if (d.type === 'spell' && (d.effect.steal || d.effect.copy) && p.board.length >= CONFIG.MAX_BOARD) return err('내 필드가 가득 찼어요');
+    if (d.type === 'spell' && (d.effect.steal || d.effect.copy || d.effect.loan) && p.board.length >= CONFIG.MAX_BOARD) return err('내 필드가 가득 찼어요');
+    if (d.type === 'spell' && d.effect.horcrux === 'scar' && !p.horcruxLost && p.horcrux.length < 6) return err('번개 흉터는 다른 호크룩스 6개를 모은 뒤에만 낼 수 있어요');
+    if (d.type === 'spell' && d.effect.legil && e.hand.length && !e.hand.some(c => c.uid === a.choice)) return err('버리게 할 카드를 골라주세요');
     if (d.type === 'creature' && p.board.length >= CONFIG.MAX_BOARD) return err('필드가 가득 찼어요 (최대 5마리)');
     if (d.type === 'spell' && d.target !== 'none' && !validTargets(s, pi, d.target).some(t => sameTarget(t, a.target))) return err('올바른 대상을 골라주세요');
     if (d.type === 'spell' && d.effect.tutor && p.deck.length && !p.deck.some(c => c.id === a.choice)) return err('가져올 카드를 골라주세요');
     p.mana -= cost;
+    if (d.type === 'spell' && p.spellDiscount && d.cost > 0 && !d.effect.spellDiscount) p.spellDiscount = 0;   // 보관 할인은 다음 주문 1장에만
+    if (d.type === 'spell' && !d.effect.horcrux && !d.effect.priori) p.lastSpell = d.id;
+    if (d.hallow && !p.hallows.includes(d.id)) p.hallows.push(d.id);
     if (p.freeNext && d.id !== 'felix'){ p.freeNext = false; if (d.cost > 0) addLog(s, `🍀 펠릭스 펠리시스의 행운! ${d.name}을(를) 공짜로`); }
     p.hand.splice(hi, 1);
     if (e.house === 'slytherin' && HOUSE_CFG.slythBite && rand(s) < HOUSE_CFG.slythChance){
@@ -680,6 +985,12 @@ function applyAction(s, pi, a){
     s.events.push({ type:'cast', pi, id:d.id, target:a.target || null, tpi: d.target === 'myCreature' ? pi : ei });
     if (d.type === 'creature'){ addLog(s, `${d.icon} ${p.name}: ${d.name} 소환`); summon(s, pi, d.id); }
     else { addLog(s, `${d.icon} ${p.name}: ${d.name}!`); castSpell(s, pi, d, a.target, a.choice); }
+    if (p.hallows.length >= 3 && !p.masterOfDeath){          // 히든 룰: 죽음의 성물
+      p.masterOfDeath = true;
+      healHero(s, pi, CONFIG.HERO_HP);
+      addLog(s, `💀✨ 죽음의 성물 세 가지가 모였다! ${p.name}이(가) 죽음의 주인이 되었다`, 'turnline');
+      hiddenEvent(s, 'hallows', pi);
+    }
 
   } else if (a.t === 'attack'){
     const at = p.board.find(c => c.uid === a.uid);
@@ -695,25 +1006,36 @@ function applyAction(s, pi, a){
     if (a.target.kind === 'hero'){
       addLog(s, `${ad.icon} ${ad.name} → ${e.name} 공격! (${at.atk})`);
       damageHero(s, ei, at.atk);
+      if (p.equip && p.equip.id === 'sword') destroyHorcrux(s, ei);
     } else {
       const df = e.board.find(c => c.uid === a.target.uid), dd = CARD[df.id];
       addLog(s, `${ad.icon} ${ad.name} ⚔ ${dd.icon} ${dd.name}`);
       const atkA = at.atk, atkD = df.atk;
       damageCreature(s, ei, df, atkA);
       damageCreature(s, pi, at, atkD);
-      if (dd.onAttacked === 'discard' && p.hand.length){
+      if (at.poison && atkA > 0 && df.hp > 0){ df.hp = 0; addLog(s, `☠️ 독! ${dd.name}이(가) 쓰러진다`); }
+      if (df.poison && atkD > 0 && at.hp > 0){ at.hp = 0; addLog(s, `☠️ 독! ${ad.name}이(가) 쓰러진다`); }
+      if (dd.onAttacked === 'discard' && !df.silenced && p.hand.length){
         const lost = p.hand.splice(randInt(s, p.hand.length), 1)[0];
         addLog(s, `🦋 스우핑 이블의 독침! ${p.name}의 ${CARD[lost.id].name} 카드를 버렸다`);
       }
     }
-    if (ad.onAttack === 'steal'){
+    if (ad.slow && !at.silenced) at.tired = true;
+    if (ad.onAttack === 'steal' && !at.silenced){
       p.mana = Math.min(CONFIG.MAX_MANA, p.mana + 1); e.manaDebt++;
       addLog(s, `🪙 니플러가 반짝이는 마력 1을 훔쳤다!`);
     }
 
   } else if (a.t === 'end'){
     for (const c of p.board) c.frozenNow = false;
-    p.freeNext = false;
+    p.freeNext = false; p.spellDiscount = 0;
+    // 아모르텐시아로 빌려 온 동물 돌려주기
+    for (const c of p.board.filter(c => c.loanFrom !== undefined && p.turnsTaken >= c.loanEnds)){
+      const o = s.players[c.loanFrom];
+      p.board = p.board.filter(x => x !== c);
+      c.loanFrom = undefined; c.canAttack = false;
+      if (o.board.length < CONFIG.MAX_BOARD){ o.board.push(c); addLog(s, `💘 묘약의 효과가 끝나 ${CARD[c.id].name}이(가) 원래 주인에게 돌아갔다`); }
+    }
     s.turn = ei;
     startTurn(s);
   } else return err('알 수 없는 행동');
@@ -744,6 +1066,8 @@ function legalActions(s, pi){
     if (d.target === 'none'){
       const a = { t:'play', uid:c.uid };
       if (d.effect.tutor && p.deck.length){ const sp = scorePlay(s, pi, c); a.choice = sp.choice || p.deck[0].id; }
+      if (d.effect.legil && s.players[1 - pi].hand.length){ const sp = scorePlay(s, pi, c); a.choice = sp.choice || s.players[1 - pi].hand[0].uid; }
+      if (d.effect.horcrux === 'scar' && !p.horcruxLost && p.horcrux.length < 6) continue;
       acts.push(a); continue;
     }
     for (const t of validTargets(s, pi, d.target)) acts.push({ t:'play', uid:c.uid, target:t });
@@ -765,6 +1089,8 @@ function evaluate(s, pi){
   if (p.hp <= 12) v -= (12 - p.hp) * 1.2;
   if (enAtk >= p.hp + p.shield * 3) v -= 60;           // 다음 턴에 죽을 위험
   if (myAtk >= e.hp && !e.board.some(c => c.taunt)) v += 15; // 다음 턴에 끝낼 기회
+  if (!p.horcruxLost) v += p.horcrux.length * 2.5;
+  if (!e.horcruxLost) v -= e.horcrux.length * 3;
   return v;
 }
 function aiHard(s, pi){
@@ -798,13 +1124,15 @@ function aiEasy(s, pi){
     const d = CARD[c.id];
     if (effCost(p, d) > p.mana) continue;
     if (d.type === 'creature'){ if (p.board.length < CONFIG.MAX_BOARD) plays.push({ t:'play', uid:c.uid }); continue; }
-    if ((d.effect.steal || d.effect.copy) && p.board.length >= CONFIG.MAX_BOARD) continue;
+    if ((d.effect.steal || d.effect.copy || d.effect.loan) && p.board.length >= CONFIG.MAX_BOARD) continue;
     if (d.effect.selfDmg && p.hp <= d.effect.selfDmg + 2) continue;
+    if (d.effect.horcrux === 'scar' && !p.horcruxLost && p.horcrux.length < 6) continue;
     if (d.target === 'none'){
       if (d.effect.heal && p.hp >= CONFIG.HERO_HP) continue;
       if (d.effect.aoeCreatures && !e.board.length) continue;
       const a = { t:'play', uid:c.uid };
       if (d.effect.tutor && p.deck.length) a.choice = pick(p.deck).id;
+      if (d.effect.legil && e.hand.length) a.choice = pick(e.hand).uid;
       plays.push(a); continue;
     }
     const ts = validTargets(s, pi, d.target);
@@ -827,7 +1155,18 @@ function unitValue(c){
 }
 function bestBy(list, fn){ let best = null, bv = -Infinity; for (const x of list){ const v = fn(x); if (v > bv){ bv = v; best = x; } } return best ? { item:best, v:bv } : null; }
 
-function scorePlay(s, pi, c){
+function scorePlay(s, pi, c){                       // 대상이 필요한 카드는 대상이 정해졌을 때만 점수를 줌
+  const r = scorePlayRaw(s, pi, c), d = CARD[c.id];
+  if (d.type === 'spell' && d.target !== 'none'){
+    if (!r.target || !validTargets(s, pi, d.target).some(t => sameTarget(t, r.target))){
+      const ts = validTargets(s, pi, d.target);
+      if (!ts.length || r.score <= 0) return { score:0 };
+      return { ...r, target:ts[0] };
+    }
+  }
+  return r;
+}
+function scorePlayRaw(s, pi, c){
   const d = CARD[c.id], p = s.players[pi], e = s.players[1 - pi], fx = d.effect || {};
   const visE = e.board.filter(x => !x.stealth);
   const T = x => ({ kind:'creature', uid:x.uid });
@@ -838,9 +1177,43 @@ function scorePlay(s, pi, c){
     if (d.onSummon === 'storm') sc += 1.5;
     if (d.onSummon === 'grow') sc += (CONFIG.MAX_BOARD - p.board.length - 1) * 0.8;
     if (d.onSummon === 'heal') sc += Math.min(2, CONFIG.HERO_HP - p.hp) * 0.5;
+    const extra = { mana:0.6, dobby: e.board.length ? 2.5 : 0, horntail:3, skrewt:1, drain:2, spiders:2, fangs:1.5 };
+    sc += (extra[d.onSummon] || 0) + (extra[d.onTurnStart] || 0) + (extra[d.onDeath] || 0);
+    if ((d.kw || []).includes('poison')) sc += 1.5;
+    if (d.permaStealth) sc += 1;
+    if (d.hatch) sc += 2;
+    if (d.slow) sc -= 1.5;
     return { score:sc };
   }
   if (fx.mana) return { score:0 };                       // 행운의 물약은 따로 계산
+  // ---- v2.0 카드 ----
+  if (fx.horcrux){
+    const alive = !p.horcruxLost, safe = p.hp > (fx.selfDmg || 0) + 6;
+    if (fx.horcrux === 'scar') return { score: alive && p.horcrux.length >= 6 ? 100 : (p.horcruxLost ? 1 : 0) };
+    if (fx.horcrux === 'diary') return { score: safe ? 3 : 0 };
+    if (!safe) return { score:0 };
+    return { score: (alive ? 3 + p.horcrux.length * 0.8 : 0.5) + (fx.draw ? 1 : 0) + (fx.heal ? 1 : 0) + (fx.summonMany ? 3 : 0) };
+  }
+  if (fx.fang) return { score: e.horcrux.length ? 6 + e.horcrux.length * 2 : (e.board.length ? 2 : 0) };
+  if (fx.summonMany){
+    const [tid, n] = fx.summonMany, tk = CARD[tid], room = Math.min(n, CONFIG.MAX_BOARD - p.board.length);
+    return { score: room > 0 ? room * (tk.atk + tk.hp * 0.8 + ((tk.kw || []).length ? 0.8 : 0)) : 0 };
+  }
+  if (fx.teamBuff) return { score: p.board.length * 1.8 };
+  if (fx.teamHp) return { score: p.board.length * 1.2 + (p.shield ? 1 : 2.5) };
+  if (fx.silence){
+    const val = c2 => { const dd = CARD[c2.id]; return Math.max(0, c2.atk + c2.hp - dd.atk - dd.hp) + (c2.taunt ? 2 : 0) + (c2.poison ? 2 : 0) + (dd.onDeath || dd.onTurnStart || dd.rebirth ? 2 : 0); };
+    const b = bestBy(visE.filter(c2 => !c2.silenced), val);
+    if (b && b.v >= 2) return { score:b.v + 1, target:T(b.item) };
+    const any = visE[0] || p.board[0];
+    return any ? { score:0.8, target:T(any) } : { score:0 };
+  }
+  if (fx.reveal) return { score:1.5 };
+  if (fx.legil){ const b = bestBy(e.hand, x => CARD[x.id].cost); return b ? { score:2.5, choice:b.item.uid } : { score:0 }; }
+  if (fx.priori) return { score: e.lastSpell ? 3 : 1.5 };
+  if (fx.portkey){ const cs = p.deck.filter(x => CARD[x.id].type === 'creature'); return { score: cs.length && p.board.length < CONFIG.MAX_BOARD ? cs.reduce((a, x) => a + CARD[x.id].cost, 0) / cs.length * 0.9 : 0 }; }
+  if (fx.loan){ if (p.board.length >= CONFIG.MAX_BOARD) return { score:0 }; const b = bestBy(visE, unitValue); return b && b.v >= 4 ? { score:b.v * 0.9, target:T(b.item) } : { score:0 }; }
+  if (fx.resurrect){ const best = p.graveyard.slice().sort((a2, b2) => CARD[b2].cost - CARD[a2].cost)[0]; return { score: best && p.board.length < CONFIG.MAX_BOARD ? CARD[best].cost * 0.8 : 0 }; }
   if (fx.atkDown){
     const b = bestBy(visE, t => Math.min(t.atk, fx.atkDown) * 1.2 + (t.hp <= fx.dmg ? unitValue(t) : 0));
     if (b && b.v >= 1.5) return { score:b.v, target:T(b.item) };
@@ -917,6 +1290,8 @@ function scorePlay(s, pi, c){
   if (fx.equip){
     if (p.equip) return { score:0 };
     if (fx.equip === 'elderwand') return { score: p.hand.filter(x => (CARD[x.id].effect || {}).dmg).length ? 3.5 : 2 };
+    if (fx.equip === 'sword') return { score: 3 + p.board.length * 0.7 + e.horcrux.length * 2 };
+    if (fx.equip === 'quill') return { score: 2 + p.hand.filter(x => CARD[x.id].type === 'spell').length * 0.6 };
     if (fx.turnMana) return { score: p.maxMana <= 7 ? 3.5 : 1 };
     return { score: p.hp < 26 ? 3 : 1 };
   }
@@ -992,7 +1367,8 @@ function aiNormal(s, pi){
     const prio = it => {
       const d = CARD[it.c.id], fx = d.effect || {};
       if (fx.draw || fx.tutor) return 0;
-      if (fx.dmg || fx.aoeCreatures || fx.freeze || fx.bounce || fx.discardEnemy) return 1;
+      if (fx.dmg || fx.aoeCreatures || fx.freeze || fx.bounce || fx.discardEnemy || fx.fang || fx.silence || fx.loan || fx.legil) return 1;
+      if (fx.horcrux) return 0.5;
       if (d.type === 'creature') return 2 - d.cost * 0.01;
       return 3;
     };
@@ -1044,7 +1420,7 @@ const $ = sel => document.querySelector(sel);
 const App = { state:null, me:0, mode:null, difficulty:'easy', sel:null, hint:'', newUids:new Set(), aiTimer:null, aiSteps:0, aiTurnNo:-1, resultShown:false };
 
 function showScreen(name){
-  ['menu', 'lobby', 'game'].forEach(id => $('#' + id).classList.toggle('hidden', id !== name));
+  ['menu', 'lobby', 'game', 'deckScreen'].forEach(id => $('#' + id).classList.toggle('hidden', id !== name));
   $('#log').classList.toggle('hidden', name !== 'game');
   if (name !== 'game'){ $('#log').classList.remove('open'); $('#logList').innerHTML = ''; }
 }
@@ -1054,7 +1430,7 @@ function getHouse(){ const h = loadJSON(HOUSE_KEY, 'gryffindor'); return HOUSES[
 function renderHousePick(){
   const cur = getHouse();
   $('#housePick').innerHTML = HOUSE_IDS.map(h => `<button class="house ${h === cur ? 'on' : ''}" data-house="${h}" style="--hc:${HOUSES[h].color}"><span>${HOUSES[h].icon}</span>${HOUSES[h].name}</button>`).join('');
-  $('#houseText').textContent = HOUSES[cur].text;
+  $('#houseText').innerHTML = `${HOUSES[cur].text}<br><span style="opacity:.75">전용 주문: ${CARDS.filter(c => c.house === cur).map(c => c.icon + ' ' + c.name).join(' · ')}</span>`;
 }
 function getName(){ const n = $('#nameInput').value.trim() || '이름 없는 마법사'; saveJSON(NAME_KEY, n); return n; }
 
@@ -1072,7 +1448,7 @@ function startAIGame(diff){
   App.spectator = false;
   App.mode = 'ai'; App.difficulty = diff; App.me = 0; App.sel = null; App.hint = ''; App.resultShown = false;
   App.state = newGame({ seed:(Math.random() * 4294967296) >>> 0,
-    players:[{ name:getName(), avatar:'🧙', house:getHouse() }, { name:AI_NAMES[diff], isAI:true, avatar:'🦉', house:HOUSE_IDS[Math.floor(Math.random() * 4)] }] });
+    players:[{ name:getName(), avatar:'🧙', house:getHouse(), deck:getMyDeck() }, { name:AI_NAMES[diff], isAI:true, avatar:'🦉', house:HOUSE_IDS[Math.floor(Math.random() * 4)] }] });
   showScreen('game'); $('#overlay').classList.add('hidden');
   render();
   scheduleAI();
@@ -1125,27 +1501,34 @@ function heroHTML(p){
   let pips = '';
   for (let i = 0; i < CONFIG.MAX_MANA; i++) pips += `<span class="pip ${i < p.mana ? 'on' : (i < p.maxMana ? 'used' : '')}"></span>`;
   return `<div class="avatar">${p.avatar}</div>
-    <div class="info"><div class="name">${p.house ? HOUSES[p.house].icon + ' ' : ''}${esc(p.name)}${p.shield ? `<span class="shieldb">🛡️×${p.shield}</span>` : ''}${p.equip ? `<span class="hbadge" style="border-color:#d7ccc8;background:#3e2f25">${CARD[p.equip.id].icon} ${CARD[p.equip.id].name}${p.equip.uses ? ' ' + p.equip.uses : ''}</span>` : ''}${p.curse ? `<span class="hbadge" style="border-color:#e74c3c;background:#4a1010">⚡크루시오 ${p.curse.turns}</span>` : ''}${p.freeNext ? `<span class="hbadge" style="border-color:#ffd700;background:#4a3b00">🍀 다음 카드 0</span>` : ''}</div>
+    <div class="info"><div class="name">${p.house ? HOUSES[p.house].icon + ' ' : ''}${esc(p.name)}${p.shield ? `<span class="shieldb">🛡️×${p.shield}</span>` : ''}${p.equip ? `<span class="hbadge" style="border-color:#d7ccc8;background:#3e2f25">${CARD[p.equip.id].icon} ${CARD[p.equip.id].name}${p.equip.uses ? ' ' + p.equip.uses : ''}</span>` : ''}${p.curse ? `<span class="hbadge" style="border-color:#e74c3c;background:#4a1010">⚡크루시오 ${p.curse.turns}</span>` : ''}${p.freeNext ? `<span class="hbadge" style="border-color:#ffd700;background:#4a3b00">🍀 다음 카드 0</span>` : ''}${p.horcrux && p.horcrux.length ? `<span class="hbadge" style="border-color:#43a047;background:#0f2e12">💀 호크룩스 ${p.horcrux.length}/7</span>` : ''}${p.masterOfDeath ? `<span class="hbadge" style="border-color:#b388ff;background:#2a1747">💀 죽음의 주인</span>` : (p.hallows && p.hallows.length ? `<span class="hbadge" style="border-color:#b388ff;background:#2a1747">△ 성물 ${p.hallows.length}/3</span>` : '')}${p.bleed ? `<span class="hbadge" style="border-color:#c62828;background:#3a0b0b">🩸${p.bleed}</span>` : ''}</div>
     <div class="stats"><span class="mana">${pips}</span><span>💧${p.mana}/${p.maxMana}</span><span>🂠 ${p.hand.length}</span><span>📚 ${p.deck.length}</span></div></div>
     <div class="hp">❤️${p.hp}</div>`;
 }
 function creatureHTML(c, side, f){
   const d = CARD[c.id];
   const frozen = c.frozen > 0 || c.frozenNow;
-  const cls = ['creature', d.rarity, c.taunt ? 'taunt' : '', c.stealth ? 'stealth' : '', frozen ? 'frozen' : '',
+  const cls = ['creature', d.rarity, c.taunt ? 'taunt' : '', c.stealth ? 'stealth' : '', frozen ? 'frozen' : '', c.silenced ? 'silenced' : '',
     f.canatk ? 'canatk' : '', f.selected ? 'selected' : '', f.targetable ? 'targetable' : '', App.newUids.has(c.uid) ? 'summoned' : ''].join(' ');
-  const badges = (c.taunt ? '🛡️' : '') + (c.stealth ? (c.cloaked ? '🧥' : '👻') : '') + (frozen ? '🗿' : '') + (c.charge ? '💨' : '') + (c.imperioFrom !== undefined ? '🕸️' : '');
+  const badges = (c.taunt ? '🛡️' : '') + (c.stealth ? (c.cloaked ? '🧥' : '👻') : '') + (frozen ? '🗿' : '') + (c.charge ? '💨' : '') + (c.poison ? '☠️' : '')
+    + (c.imperioFrom !== undefined ? '🕸️' : '') + (c.loanFrom !== undefined ? '💘' : '') + (c.silenced ? '🚫' : '') + (c.bleed ? '🩸' : '') + (c.tired ? '💤' : '');
   return `<div class="${cls}" data-uid="${c.uid}" data-side="${side}"><div class="badges">${badges}</div>
-    <div class="ic">${d.icon}</div><div class="nm">${d.name}</div>
+    ${c.hatch ? `<div class="hatchN">🥚${c.hatch}</div>` : ''}<div class="ic">${d.icon}</div><div class="nm">${d.name}</div>
     <div class="stat atk">${c.atk}</div><div class="stat hpb ${c.hp < c.maxHp ? 'hurt' : ''}">${c.hp}</div></div>`;
 }
-const SUB_TAG = { item:'물약·아이템', equip:'장비', dark:'어둠의 마법' };
+const SUB_TAG = { item:'물약·아이템', equip:'장비', dark:'어둠의 마법', relic:'유물', horcrux:'호크룩스' };
+function cardTag(d){
+  if (d.house) return HOUSES[d.house].name + ' 전용';
+  if (d.type === 'creature') return d.tribe === 'dragon' ? '드래곤' : '';
+  return (d.hallow && d.sub !== 'relic' ? '유물 · ' : '') + (SUB_TAG[d.sub] || '주문');
+}
+function cardCls(d){ return [d.rarity, d.dark ? 'dark' : '', d.sub === 'horcrux' ? 'horcrux' : '', d.house ? 'h-' + d.house + ' hcard' : ''].join(' '); }
 function cardHTML(c, f){
   const d = CARD[c.id], cost = f.cost !== undefined ? f.cost : d.cost;
-  return `<div class="card ${d.rarity} ${d.dark ? 'dark' : ''} ${f.playable ? 'playable' : 'unplayable'} ${f.selected ? 'selected' : ''}" data-hand="${c.uid}">
+  return `<div class="card ${cardCls(d)} ${f.playable ? 'playable' : 'unplayable'} ${f.selected ? 'selected' : ''}" data-hand="${c.uid}">
     <div class="cost ${cost < d.cost ? 'cheap' : ''}">${cost}</div><div class="rar">${RARITY[d.rarity]}</div>
     <div class="ic">${d.icon}</div><div class="nm">${d.name}</div><div class="tx">${d.text}</div>
-    ${d.type === 'creature' ? `<div class="stat atk">${d.atk}</div><div class="stat hpb">${d.hp}</div>` : `<div class="tag">${SUB_TAG[d.sub] || '주문'}</div>`}</div>`;
+    ${d.type === 'creature' ? `<div class="stat atk">${d.atk}</div><div class="stat hpb">${d.hp}</div>${cardTag(d) ? `<div class="tag" style="bottom:12px">${cardTag(d)}</div>` : ''}` : `<div class="tag">${cardTag(d)}</div>`}</div>`;
 }
 
 function currentTargets(){
@@ -1162,6 +1545,9 @@ function render(){
   const isT = t => targets.some(x => sameTarget(x, t));
 
   $('#enemyHero').innerHTML = heroHTML(O);
+  const showReveal = !App.spectator && P.revealTurn === s.turnNo && s.turn === me && O.hand.length;
+  $('#revealStrip').classList.toggle('hidden', !showReveal);
+  if (showReveal) $('#revealStrip').innerHTML = '<span class="lbl">🫗 상대 손패:</span>' + O.hand.map(c => `<span class="mini" style="border-color:var(--${CARD[c.id].rarity})">${CARD[c.id].icon} ${CARD[c.id].name} (${CARD[c.id].cost})</span>`).join('');
   $('#enemyHero').classList.toggle('targetable', isT({ kind:'hero' }));
   $('#myHero').innerHTML = heroHTML(P);
   $('#enemyBoard').innerHTML = O.board.map(c => creatureHTML(c, 'enemy', { targetable:isT({ kind:'creature', uid:c.uid }) })).join('') || `<div class="empty">${App.spectator ? esc(O.name) + '의 필드' : '상대 필드'}</div>`;
@@ -1279,6 +1665,9 @@ function playEvents(evs, snap){
       d += 90;
     }
     else if (e.type === 'heal' && e.amount > 0){ floatText(rectOf(e, snap), '+' + e.amount, '#6dffa0', d); Sound.play('heal'); d += 90; }
+    else if (e.type === 'horcrux'){ floatText(rectOf({ pi:e.pi, hero:true }), `💀 ${e.n}/7`, '#7dff8a', d); Sound.play('dark'); d += 120; }
+    else if (e.type === 'horcruxBreak'){ floatText(rectOf({ pi:e.pi, hero:true }), '🦷 파괴!', '#d4e157', d); Sound.play('block'); d += 120; }
+    else if (e.type === 'hidden'){ const k = e.key; setTimeout(() => showHidden(k), 700); }
     else if (e.type === 'curse'){ floatText(rectOf({ pi:e.pi, hero:true }), '🐍', '#2ecc71', d); d += 90; }
     else if (e.type === 'buff'){ floatText(rectOf(e, snap), e.text, '#ffd24d', d); d += 90; }
     else if (e.type === 'block'){ floatText(rectOf(e, snap), '막음!', '#9fd8ff', d); Sound.play('block'); d += 90; }
@@ -1322,6 +1711,7 @@ $('#game').addEventListener('click', ev => {
     if (sel && sel.kind === 'card' && sel.uid === uid){ App.sel = null; setHint(''); render(); return; }
     if (effCost(P, d) > P.mana){ shake(handEl); setHint(`⚠️ 마력이 부족해요 (${d.name}: ${effCost(P, d)} 필요)`); return; }
     if (d.type === 'spell' && d.effect.tutor && P.deck.length){ openPicker(uid); return; }
+    if (d.type === 'spell' && d.effect.legil && s.players[1 - me].hand.length){ openPicker(uid, 'legil'); return; }
     if (d.type === 'creature' || d.target === 'none'){ act(me, { t:'play', uid }); return; }
     if (!validTargets(s, me, d.target).length){ shake(handEl); setHint('⚠️ 고를 수 있는 대상이 없어요'); return; }
     App.sel = { kind:'card', uid }; App.hint = `🎯 ${d.name}: 빛나는 대상을 고르세요 (빈 곳 = 취소)`; render(); return;
@@ -1386,16 +1776,28 @@ $('#housePick').addEventListener('click', ev => { const b = ev.target.closest('[
 
 // ---- 아씨오 카드 선택 ----
 let pickUid = null;
-function openPicker(uid){
+let pickMode = 'accio';
+function openPicker(uid, mode){
+  pickMode = mode || 'accio';
   const P = App.state.players[App.me];
+  if (pickMode === 'legil'){
+    const O = App.state.players[1 - App.me];
+    $('#picker h3').textContent = '🧠 레질리먼시! 상대 손패에서 버리게 할 카드를 고르세요';
+    $('#pickList').innerHTML = O.hand.map(c => { const d = CARD[c.id];
+      return `<div class="card ${cardCls(d)} playable" data-pick="${c.uid}"><div class="cost">${d.cost}</div>
+        <div class="ic">${d.icon}</div><div class="nm">${d.name}</div><div class="tx">${d.text}</div>
+        ${d.type === 'creature' ? `<div class="stat atk">${d.atk}</div><div class="stat hpb">${d.hp}</div>` : `<div class="tag">${cardTag(d)}</div>`}</div>`; }).join('');
+    pickUid = uid; $('#picker').classList.remove('hidden'); return;
+  }
+  $('#picker h3').textContent = '🧲 아씨오! 덱에서 가져올 카드를 고르세요';
   const counts = {};
   for (const c of P.deck) counts[c.id] = (counts[c.id] || 0) + 1;
   const ids = Object.keys(counts).sort((a, b) => CARD[a].cost - CARD[b].cost || CARD[a].name.localeCompare(CARD[b].name));
   $('#pickList').innerHTML = ids.map(id => {
     const d = CARD[id];
-    return `<div class="card ${d.rarity} ${d.dark ? 'dark' : ''} playable" data-pick="${id}"><div class="cost">${d.cost}</div><div class="cnt">×${counts[id]}</div>
+    return `<div class="card ${cardCls(d)} playable" data-pick="${id}"><div class="cost">${d.cost}</div><div class="cnt">×${counts[id]}</div>
       <div class="ic">${d.icon}</div><div class="nm">${d.name}</div><div class="tx">${d.text}</div>
-      ${d.type === 'creature' ? `<div class="stat atk">${d.atk}</div><div class="stat hpb">${d.hp}</div>` : `<div class="tag">${SUB_TAG[d.sub] || '주문'}</div>`}</div>`;
+      ${d.type === 'creature' ? `<div class="stat atk">${d.atk}</div><div class="stat hpb">${d.hp}</div>` : `<div class="tag">${cardTag(d)}</div>`}</div>`;
   }).join('');
   pickUid = uid;
   $('#picker').classList.remove('hidden');
@@ -1404,7 +1806,7 @@ function closePicker(){ pickUid = null; $('#picker').classList.add('hidden'); }
 $('#pickList').addEventListener('click', ev => {
   const el = ev.target.closest('[data-pick]'); if (!el || pickUid === null) return;
   const uid = pickUid; closePicker();
-  act(App.me, { t:'play', uid, choice:el.dataset.pick });
+  act(App.me, { t:'play', uid, choice: pickMode === 'legil' ? +el.dataset.pick : el.dataset.pick });
 });
 $('#pickCancel').addEventListener('click', closePicker);
 
@@ -1518,7 +1920,7 @@ async function createRoom(){
     for (let i = 0; i < 25 && !code; i++){
       const c = String(1000 + Math.floor(Math.random() * 9000));
       const r = await db.tx(`rooms/${c}`, cur => (cur && cur.createdAt > Date.now() - 6 * 3600e3) ? undefined
-        : { createdAt:Date.now(), players:{ 0:{ name, house:getHouse() } }, game:{ gen:1, seed:rand32() } });
+        : { createdAt:Date.now(), version:GAME_VERSION, players:{ 0:{ name, house:getHouse(), deck:getMyDeck() || null } }, game:{ gen:1, seed:rand32() } });
       if (r.committed) code = c;
     }
     if (!code) return menuMsg('⚠️ 방을 만들지 못했어요. 다시 시도해주세요');
@@ -1533,6 +1935,7 @@ async function joinRoom(code){
     const db = await ensureDB(), name = getName();
     const room = await db.get(`rooms/${code}`);
     if (!room || !room.players) return menuMsg('⚠️ 그런 방이 없어요');
+    if (room.version !== GAME_VERSION) return menuMsg(`⚠️ 게임 버전이 달라요 (방 v${room.version || '1'} / 나 v${GAME_VERSION}). 둘 다 새로고침한 뒤 새 방을 만들어 주세요`);
     const pl = room.players, pres = room.presence || {};
     // 같은 닉네임이면 그 자리로 다시 들어가기 (재접속)
     if (pl[1] && pl[1].name === name) return enterRoom(code, 1);
@@ -1541,7 +1944,7 @@ async function joinRoom(code){
       return enterRoom(code, 0);
     }
     if (pl[1]) return menuMsg('⚠️ 이미 두 명이 있는 방이에요');
-    const r = await db.tx(`rooms/${code}/players/1`, cur => cur ? undefined : { name, house:getHouse() });
+    const r = await db.tx(`rooms/${code}/players/1`, cur => cur ? undefined : { name, house:getHouse(), deck:getMyDeck() || null });
     if (!r.committed) return menuMsg('⚠️ 한발 늦었어요. 이미 두 명이 있는 방이에요');
     enterRoom(code, 1);
   } catch(e){ onlineError(e); }
@@ -1595,7 +1998,7 @@ async function startOnlineGame(gen, seed, pl){
   if (Online.actUnsub){ Online.actUnsub(); Online.actUnsub = null; }
   Online.gen = gen; Online.applied = 0; Online.buf = {}; Online.sending = false;
   App.sel = null; App.hint = ''; App.resultShown = false;
-  App.state = newGame({ seed, players:[{ name:pl[0].name, avatar:'🧙', house:pl[0].house }, { name:pl[1].name, avatar:'🧙‍♀️', house:pl[1].house }] });
+  App.state = newGame({ seed, players:[{ name:pl[0].name, avatar:'🧙', house:pl[0].house, deck:pl[0].deck || null }, { name:pl[1].name, avatar:'🧙‍♀️', house:pl[1].house, deck:pl[1].deck || null }] });
   closePicker();
   $('#overlay').classList.add('hidden'); showScreen('game');
   const existing = await db.get(path);
@@ -1695,6 +2098,7 @@ async function watchRoom(code){
     const db = await ensureDB();
     const room = await db.get(`rooms/${code}`);
     if (!room || !room.players) return menuMsg('⚠️ 그런 방이 없어요');
+    if (room.version !== GAME_VERSION) return menuMsg(`⚠️ 게임 버전이 달라요 (방 v${room.version || '1'} / 나 v${GAME_VERSION}). 새로고침해 주세요`);
     enterRoom(code, null, true);
   } catch(e){ onlineError(e); }
 }
@@ -1716,8 +2120,18 @@ const KEYWORDS = [
   ['⚡ 크루시오 저주', '저주에 걸린 영웅은 정해진 턴 동안, 자기 턴이 시작될 때마다 피해를 받아요. 위겐웰드 물약, 익스펙토 패트로눔으로 풀 수 있어요.'],
   ['🍀 다음 카드 0', '펠릭스 펠리시스 효과예요. 이번 턴에 다음으로 내는 카드 1장의 비용이 0이 돼요. 턴이 끝나면 사라져요.'],
   ['🔥 부활', '불사조는 쓰러지면 다음 내 턴 시작에 체력 1로 한 번 되살아나요.'],
+  ['☠️ 독', '독이 있는 동물에게 피해를 받은 동물은 체력과 상관없이 쓰러져요. 영웅에게는 평범한 피해예요.'],
+  ['💀 쓰러질 때', '동물이 쓰러지는 순간 카드에 적힌 효과가 발동해요. (노르웨이 리지백, 아크로맨툴라, 맨드레이크)'],
+  ['🥚 부화', '드래곤 알은 내 턴이 정해진 수만큼 지나면 새끼 드래곤으로 변해요. 알 위의 숫자가 남은 턴이에요.'],
+  ['🚫 침묵', '피니테 인칸타템에 맞은 동물은 강화·키워드·능력이 모두 사라지고, 공격력·체력이 원래 카드 수치로 돌아가요.'],
+  ['🩸 출혈', '섹툼셈프라에 맞으면 다음 자기 턴이 시작될 때 출혈 피해를 한 번 더 받아요.'],
+  ['💤 느림', '거인은 공격한 다음 자기 턴에는 쉬어야 해요.'],
+  ['💘 아모르텐시아', '사랑의 묘약으로 빼앗긴 동물이에요. 빼앗은 사람의 다음 턴이 끝나면 원래 주인에게 돌아가요.'],
+  ['🐉 드래곤', '드래곤 종족 표시예요. (새끼 드래곤, 노르웨이 리지백, 헝가리 혼테일)'],
+  ['△ 유물', '딱총나무 지팡이, 투명 망토, 부활의 돌. 셋 사이에는 오래된 전설이 있다는데…'],
+  ['🏰 기숙사 전용', '테두리가 기숙사 색인 카드예요. 그 기숙사를 고른 사람의 덱에만 1장씩 자동으로 들어가요.'],
 ];
-const GUIDE_TABS = [['start', '🌟 처음이라면'], ['rules', '📜 규칙'], ['control', '👆 조작법'], ['houses', '🏰 기숙사'], ['words', '🔖 용어·상태'], ['dex', '🃏 카드 도감'], ['online', '👥 온라인']];
+const GUIDE_TABS = [['start', '🌟 처음이라면'], ['rules', '📜 규칙'], ['control', '👆 조작법'], ['houses', '🏰 기숙사'], ['words', '🔖 용어·상태'], ['dex', '🃏 카드 도감'], ['deck', '🎴 내 덱'], ['hidden', '🔮 히든 룰'], ['online', '👥 온라인']];
 let guideTab = 'start', dexFilter = 'all';
 
 function guideHTML(tab){
@@ -1745,7 +2159,8 @@ function guideHTML(tab){
   if (tab === 'rules') return `
     <h3>🎴 덱과 손패</h3>
     <ul>
-      <li>각자 <b>${C.DECK_SIZE}장</b> 덱을 무작위로 받아요. 같은 카드는 최대 2장, <b>전설</b>은 1장, <b>어둠의 마법</b>은 덱마다 딱 1장 들어가요.</li>
+      <li>덱은 <b>${C.DECK_SIZE}장</b>이에요. 내 기숙사의 <b>전용 주문 3장</b>이 자동으로 들어가고, 나머지 ${C.DECK_SIZE - 3}장은 <b>무작위</b>로 받거나 <b>🎴 내 덱 만들기</b>로 직접 골라요.</li>
+      <li>같은 카드는 최대 2장, <b>전설</b>은 1장, <b>어둠의 마법</b>은 1장까지 들어가요. (무작위 덱에는 어둠의 마법이 딱 1장)</li>
       <li>선공은 ${C.START_HAND}장, 후공은 ${C.START_HAND + (C.SECOND_EXTRA_CARD ? 1 : 0)}장${C.SECOND_POTION ? ' + <b>🧪 행운의 물약</b>(비용 0, 그 턴 마력 +1)' : ''}을 들고 시작해요.${C.FIRST_TURN_DRAW ? '' : ' 선공은 첫 턴에 카드를 뽑지 않아요.'}</li>
       <li>손패는 최대 <b>${C.MAX_HAND}장</b>. 가득 찬 상태에서 뽑은 카드는 불타서 사라져요.</li>
       <li>덱이 다 떨어지면 카드를 뽑아야 할 때마다 피해를 받아요. 1, 2, 3…씩 점점 커져요.</li>
@@ -1806,11 +2221,12 @@ function guideHTML(tab){
 
   if (tab === 'houses') return `
     <p>게임 전에 메뉴에서 기숙사를 고르면 그 판 내내 효과가 적용돼요. 상대의 기숙사는 영웅 이름 앞 아이콘으로 볼 수 있어요.</p>
-    ${HOUSE_IDS.map(h => `<h3>${HOUSES[h].icon} ${HOUSES[h].name}</h3><p>${HOUSES[h].text}</p><p style="font-size:12.5px;opacity:.8">${{
+    ${HOUSE_IDS.map(h => `<h3>${HOUSES[h].icon} ${HOUSES[h].name}</h3><p>${HOUSES[h].text}</p>
+      <ul>${CARDS.filter(c => c.house === h).map(c => `<li><b>${c.icon} ${c.name}</b> (마력 ${c.cost}) — ${c.text}</li>`).join('')}</ul><p style="font-size:12.5px;opacity:.8">${{
       gryffindor:`피해를 주는 주문(스투페파이, 리덕토, 인센디오 등)이 ${H.gryffSpell} 더 세고, 소환하는 모든 동물의 공격력이 ${H.gryffAtk} 높아요. 공격적으로 밀어붙이는 스타일.`,
       slytherin:`상대가 카드를 1장 낼 때마다 ${Math.round(H.slythChance * 100)}% 확률로 상대 영웅이 피해 ${H.slythBite}를 받아요. (프로테고로도 못 막아요) 상대가 카드를 많이 낼수록 이득.`,
       ravenclaw:`내 턴이 ${H.ravenEvery}번 올 때마다 카드를 1장 더 뽑아요. 덱이 다 떨어진 뒤에는 효과가 없어요(추가 피해도 없음). 길게 갈수록 손패가 넉넉해져요.`,
-      hufflepuff:`내가 소환하는 동물의 체력이 ${H.huffHp} 높고, 내 턴이 ${H.huffHealEvery}번 올 때마다 영웅 체력이 ${H.huffHeal} 회복돼요. 버티면서 이기는 스타일.`,
+      hufflepuff:`내가 소환하는 동물의 체력이 ${H.huffHp} 높고, ${H.huffHealEvery > 1 ? `내 턴이 ${H.huffHealEvery}번 올 때마다` : '내 턴이 시작될 때마다'} 영웅 체력이 ${H.huffHeal} 회복돼요. 버티면서 이기는 스타일.`,
     }[h]}</p>`).join('')}`;
 
   if (tab === 'words') return `<table class="gtable">${KEYWORDS.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('')}</table>
@@ -1846,21 +2262,37 @@ function guideHTML(tab){
       <tr><td>어려움</td><td>가능한 수를 하나하나 미리 시뮬레이션해 보고 가장 좋은 수를 골라요.</td></tr>
     </table>`;
 
+  if (tab === 'hidden'){
+    const f = hiddenFound();
+    return `<p>설명서에 나오지 않는 숨겨진 규칙이 <b>${Object.keys(HIDDEN_RULES).length}개</b> 있어요. 게임 중에 처음 발동하면 이 기기에서 내용이 공개돼요.</p>
+      ${Object.entries(HIDDEN_RULES).map(([k, r], i) => f[k] ? `<h3>${r.title}</h3><p>${r.text}</p>` : `<h3>??? 히든 룰 ${i + 1}</h3><p style="opacity:.6">아직 발견되지 않은 규칙이에요.</p>`).join('')}
+      <div class="tip">AI끼리 대결 관전에서 우연히 발견될 수도 있어요.</div>`;
+  }
+  if (tab === 'deck') return `
+    <h3>🎴 내 덱 만들기</h3>
+    <ul>
+      <li>메뉴의 <b>🎴 내 덱 만들기</b>에서 카드를 <b>${C.DECK_SIZE - 3}장</b> 골라요. 기숙사 전용 주문 3장은 게임을 시작할 때 자동으로 더해져서 총 ${C.DECK_SIZE}장이 돼요.</li>
+      <li>같은 카드 최대 2장, 전설 1장, 어둠의 마법 1장까지예요.</li>
+      <li>저장한 덱을 <b>사용</b>으로 켜 두면 AI 대전과 온라인 대전 모두 그 덱으로 해요. 끄면 무작위 덱이에요.</li>
+      <li>카드가 모자라면 <b>자동 채우기</b>로 나머지를 무작위로 채울 수 있어요.</li>
+    </ul>`;
   if (tab === 'dex'){
-    const groups = [['all', '전체'], ['creature', '🐾 동물'], ['spell', '⚡ 주문'], ['item', '🧪 물약·장비'], ['dark', '💀 어둠의 마법'], ['token', '✨ 특수']];
-    const match = c => dexFilter === 'all' ? !c.token : dexFilter === 'token' ? c.token
-      : dexFilter === 'creature' ? c.type === 'creature' && !c.token : dexFilter === 'spell' ? c.type === 'spell' && !c.sub && !c.token
-      : dexFilter === 'item' ? (c.sub === 'item' || c.sub === 'equip') : dexFilter === 'dark' ? !!c.dark : true;
-    const list = CARDS.filter(match).slice().sort((a, b) => a.cost - b.cost || a.name.localeCompare(b.name));
-    const kwName = { taunt:'🛡️ 도발', charge:'💨 돌진', stealth:'👻 은신' };
+    const groups = [['all', '전체'], ['creature', '🐾 동물'], ['spell', '⚡ 주문'], ['item', '🧪 물약·장비·유물'], ['house', '🏰 기숙사 전용'], ['dark', '💀 어둠의 마법'], ['token', '✨ 특수']];
+    const secretOK = !!hiddenFound().horcrux;
+    const match = c => dexFilter === 'all' ? !c.token && !c.house : dexFilter === 'token' ? c.token && (!c.secret || secretOK)
+      : dexFilter === 'house' ? !!c.house
+      : dexFilter === 'creature' ? c.type === 'creature' && !c.token : dexFilter === 'spell' ? c.type === 'spell' && !c.sub && !c.token && !c.house
+      : dexFilter === 'item' ? ['item', 'equip', 'relic'].includes(c.sub) && !c.house : dexFilter === 'dark' ? !!c.dark : true;
+    const list = CARDS.filter(match).slice().sort((a, b) => (a.house || '').localeCompare(b.house || '') || a.cost - b.cost || a.name.localeCompare(b.name));
+    const kwName = { taunt:'🛡️ 도발', charge:'💨 돌진', stealth:'👻 은신', poison:'☠️ 독' };
     return `<div class="dexFilter">${groups.map(([k, n]) => `<button data-dex="${k}" class="${k === dexFilter ? 'on' : ''}">${n}</button>`).join('')}</div>
       <div class="dex">${list.map(d => {
-        const copies = d.token ? (d.id === 'luckpotion' ? '후공이 시작할 때 1장 받음' : '다른 카드 효과로만 나와요') : d.dark ? '덱마다 어둠의 마법 중 1장만 무작위로' : d.rarity === 'legendary' ? '덱에 최대 1장' : '덱에 최대 2장';
-        const kind = d.type === 'creature' ? '동물' : (SUB_TAG[d.sub] || '주문');
-        const tgt = d.type === 'spell' ? ({ none:'대상 없음', enemyAny:'대상: 상대 영웅 또는 동물', enemyCreature:'대상: 상대 동물', myCreature:'대상: 내 동물' })[d.target] : `공격력 ${d.atk} · 체력 ${d.hp}${(d.kw || []).map(k => ' · ' + kwName[k]).join('')}`;
-        return `<div class="dexRow"><div class="card ${d.rarity} ${d.dark ? 'dark' : ''} playable"><div class="cost">${d.cost}</div><div class="rar">${RARITY[d.rarity]}</div>
+        const copies = d.house ? `${HOUSES[d.house].name} 덱에 자동 1장` : d.token ? (d.id === 'luckpotion' ? '후공이 시작할 때 1장 받음' : d.secret ? '일기장을 쓰면 나타나요' : '다른 카드 효과로만 나와요') : d.dark ? '어둠의 마법은 덱에 1장까지' : d.rarity === 'legendary' ? '덱에 최대 1장' : '덱에 최대 2장';
+        const kind = d.type === 'creature' ? '동물' + (d.tribe === 'dragon' ? ' · 드래곤' : '') : (SUB_TAG[d.sub] || '주문');
+        const tgt = d.type === 'spell' ? ({ none:'대상 없음', enemyAny:'대상: 상대 영웅 또는 동물', enemyCreature:'대상: 상대 동물', myCreature:'대상: 내 동물', anyCreature:'대상: 아무 동물' })[d.target] : `공격력 ${d.atk} · 체력 ${d.hp}${(d.kw || []).map(k => ' · ' + kwName[k]).join('')}`;
+        return `<div class="dexRow"><div class="card ${cardCls(d)} playable"><div class="cost">${d.cost}</div><div class="rar">${RARITY[d.rarity]}</div>
             <div class="ic">${d.icon}</div><div class="nm">${d.name}</div>
-            ${d.type === 'creature' ? `<div class="stat atk">${d.atk}</div><div class="stat hpb">${d.hp}</div>` : `<div class="tag">${SUB_TAG[d.sub] || '주문'}</div>`}</div>
+            ${d.type === 'creature' ? `<div class="stat atk">${d.atk}</div><div class="stat hpb">${d.hp}</div>` : `<div class="tag">${cardTag(d)}</div>`}</div>
           <div class="dexInfo"><div class="t">${d.icon} ${d.name}</div>
             <div class="m">마력 ${d.cost} · ${kind} · ${RARITY[d.rarity]} · ${copies}</div>
             <div>${d.text}</div><div class="m" style="margin-top:4px">${tgt}</div></div></div>`;
@@ -1881,6 +2313,106 @@ $('#guide').addEventListener('click', ev => { if (ev.target.id === 'guide') clos
 $('#guideBtnMenu').addEventListener('click', () => openGuide('start'));
 $('#guideBtnGame').addEventListener('click', () => openGuide());
 if (!loadJSON('wizardDuel_seenGuide', false)) setTimeout(() => openGuide('start'), 300);   // 처음 온 사람에게는 자동으로 한 번 보여줌
+
+// =====================================================================
+// 내 덱 만들기
+// =====================================================================
+const DECK_KEY = 'wizardDuel_deck';
+let deckDraft = [], deckFilterKey = 'all';
+function savedDeck(){ return loadJSON(DECK_KEY, { ids:[], use:false }); }
+function getMyDeck(){ const d = savedDeck(); return d.use && !validateDeck(d.ids) ? d.ids.slice() : null; }
+function renderDeckStatus(){
+  const d = savedDeck(), ok = !validateDeck(d.ids);
+  $('#deckStatus').textContent = d.use && ok ? `🎴 내 덱 사용 중 (${d.ids.length}장 + 기숙사 3장)` : '🎲 무작위 덱 사용 중';
+}
+function openDeckBuilder(){
+  deckDraft = (savedDeck().ids || []).filter(id => CARD[id] && !CARD[id].token && !CARD[id].house);
+  $('#deckUse').checked = !!savedDeck().use;
+  showScreen('deckScreen'); renderDeck(); deckMsg('');
+}
+function deckMsg(m, ok){ const el = $('#deckMsg'); el.textContent = m; el.classList.toggle('ok', !!ok); }
+function deckCount(id){ return deckDraft.filter(x => x === id).length; }
+function canAdd(id){
+  const d = CARD[id];
+  if (deckDraft.length >= customDeckSize()) return '덱이 가득 찼어요';
+  if (deckCount(id) >= cardLimit(d)) return `${d.name}은(는) ${cardLimit(d)}장까지예요`;
+  if (d.dark && deckDraft.some(x => CARD[x].dark)) return '어둠의 마법은 1장까지예요';
+  return null;
+}
+function renderDeck(){
+  $('#deckCount').textContent = `${deckDraft.length} / ${customDeckSize()}`;
+  const grouped = {};
+  for (const id of deckDraft) grouped[id] = (grouped[id] || 0) + 1;
+  const ids = Object.keys(grouped).sort((a, b) => CARD[a].cost - CARD[b].cost || CARD[a].name.localeCompare(CARD[b].name));
+  $('#deckList').innerHTML = ids.length ? ids.map(id => `<span class="chip2" data-rm="${id}">${CARD[id].icon} ${CARD[id].name} <b>${CARD[id].cost}</b>${grouped[id] > 1 ? ' ×' + grouped[id] : ''}</span>`).join('')
+    : '<span style="font-size:12px;opacity:.6">아래 카드를 눌러 덱에 넣어요</span>';
+  const groups = [['all', '전체'], ['creature', '🐾 동물'], ['spell', '⚡ 주문'], ['item', '🧪 물약·장비·유물'], ['dark', '💀 어둠·호크룩스']];
+  $('#deckFilter').innerHTML = groups.map(([k, n]) => `<button data-df="${k}" class="${k === deckFilterKey ? 'on' : ''}">${n}</button>`).join('');
+  const match = c => deckFilterKey === 'all' ? true : deckFilterKey === 'creature' ? c.type === 'creature' : deckFilterKey === 'spell' ? c.type === 'spell' && !c.sub
+    : deckFilterKey === 'item' ? ['item', 'equip', 'relic'].includes(c.sub) : (c.dark || c.sub === 'horcrux');
+  const list = poolCards().filter(match).sort((a, b) => a.cost - b.cost || a.name.localeCompare(b.name));
+  $('#deckPool').innerHTML = list.map(d => { const n = deckCount(d.id);
+    return `<div class="card ${cardCls(d)} playable ${n >= cardLimit(d) ? 'full' : ''}" data-add="${d.id}"><div class="cost">${d.cost}</div>${n ? `<div class="cnt">${n}/${cardLimit(d)}</div>` : ''}
+      <div class="ic">${d.icon}</div><div class="nm">${d.name}</div><div class="tx">${d.text}</div>
+      ${d.type === 'creature' ? `<div class="stat atk">${d.atk}</div><div class="stat hpb">${d.hp}</div>` : `<div class="tag">${cardTag(d)}</div>`}</div>`; }).join('');
+}
+$('#deckPool').addEventListener('click', ev => {
+  const el = ev.target.closest('[data-add]'); if (!el) return;
+  const why = canAdd(el.dataset.add);
+  if (why){ deckMsg('⚠️ ' + why); shake(el); return; }
+  deckDraft.push(el.dataset.add); deckMsg(''); renderDeck(); Sound.play('click');
+});
+$('#deckList').addEventListener('click', ev => {
+  const el = ev.target.closest('[data-rm]'); if (!el) return;
+  deckDraft.splice(deckDraft.indexOf(el.dataset.rm), 1); renderDeck();
+});
+$('#deckFilter').addEventListener('click', ev => { const b = ev.target.closest('[data-df]'); if (!b) return; deckFilterKey = b.dataset.df; renderDeck(); });
+$('#deckAuto').addEventListener('click', () => {
+  const tmp = { rng:(Math.random() * 4294967296) | 0 };
+  const pool = [];
+  for (const c of poolCards()) for (let i = cardLimit(c) - deckCount(c.id); i > 0; i--) pool.push(c.id);
+  shuffle(tmp, pool);
+  for (const id of pool){ if (deckDraft.length >= customDeckSize()) break; if (!canAdd(id)) deckDraft.push(id); }
+  renderDeck(); deckMsg('나머지를 무작위로 채웠어요', true);
+});
+$('#deckClear').addEventListener('click', () => { deckDraft = []; renderDeck(); deckMsg(''); });
+$('#deckSave').addEventListener('click', () => {
+  const why = validateDeck(deckDraft);
+  const use = $('#deckUse').checked && !why;
+  saveJSON(DECK_KEY, { ids:deckDraft.slice(), use });
+  if (why && $('#deckUse').checked){ deckMsg(`💾 저장했어요. 다만 ${why}라서 아직은 무작위 덱으로 해요`); $('#deckUse').checked = false; }
+  else deckMsg(use ? '💾 저장했어요! 이제 이 덱으로 대결해요' : '💾 저장했어요 (지금은 무작위 덱 사용 중)', true);
+  renderDeckStatus();
+});
+$('#deckUse').addEventListener('change', () => {
+  if ($('#deckUse').checked && validateDeck(deckDraft)){ deckMsg('⚠️ ' + validateDeck(deckDraft)); $('#deckUse').checked = false; return; }
+  saveJSON(DECK_KEY, { ids:deckDraft.slice(), use:$('#deckUse').checked }); renderDeckStatus();
+  deckMsg($('#deckUse').checked ? '이 덱을 사용해요' : '무작위 덱을 사용해요', true);
+});
+$('#deckClose').addEventListener('click', () => { showScreen('menu'); renderDeckStatus(); });
+$('#deckBtn').addEventListener('click', openDeckBuilder);
+
+// =====================================================================
+// 히든 룰 — 처음 발동하면 연출 + 이 기기 설명서에 공개
+// =====================================================================
+const HIDDEN_RULES = {
+  horcrux:  { title:'💀 일곱 개의 호크룩스', text:'톰 리들의 일기장을 쓰면 나머지 호크룩스 6개가 덱 위쪽에 숨어든다. 7개를 모두 모으면 상대 체력과 상관없이 즉시 승리! 상대는 바실리스크의 송곳니나 그리핀도르의 검으로 호크룩스를 파괴할 수 있고, 하나라도 부서지면 7개를 모을 수 없다.' },
+  hallows:  { title:'△ 죽음의 성물', text:'딱총나무 지팡이, 투명 망토, 부활의 돌을 한 판에 모두 쓰면 죽음의 주인이 된다. 체력이 가득 차고, 그 뒤로 내 턴마다 카드를 1장 더 뽑는다.' },
+  patronus: { title:'🦌 디멘터를 물리치는 빛', text:'익스펙토 패트로눔은 상대 필드의 디멘터를 모두 몰아내고, 몰아낸 디멘터 수만큼 은빛 수호령을 더 불러낸다.' },
+};
+const HIDDEN_KEY = 'wizardDuel_hidden';
+function hiddenFound(){ return loadJSON(HIDDEN_KEY, {}); }
+let hiddenQueue = [];
+function showHidden(key){
+  const r = HIDDEN_RULES[key]; if (!r) return;
+  const f = hiddenFound(); const first = !f[key]; f[key] = true; saveJSON(HIDDEN_KEY, f);
+  $('#hrTitle').textContent = r.title;
+  $('#hrText').textContent = (first ? '' : '') + r.text;
+  $('#hiddenReveal .hsub').textContent = first ? '✦ 히든 룰 발견 ✦' : '✦ 히든 룰 발동 ✦';
+  $('#hiddenReveal').classList.remove('hidden');
+  Sound.play('dark'); setTimeout(() => Sound.play('win'), 500);
+}
+$('#hrClose').addEventListener('click', () => $('#hiddenReveal').classList.add('hidden'));
 
 // =====================================================================
 // 효과음 (파일 없이 Web Audio로 직접 합성) — 진짜 효과음 파일로 바꾸려면 play() 안만 고치면 됨
@@ -2006,6 +2538,7 @@ function endDrag(ev, cancel){
     const d = CARD[c.id];
     if (effCost(P, d) > P.mana){ setHint(`⚠️ 마력이 부족해요 (${d.name}: ${effCost(P, d)} 필요)`); return; }
     if (d.type === 'spell' && d.effect.tutor && P.deck.length){ openPicker(uid); return; }
+    if (d.type === 'spell' && d.effect.legil && App.state.players[1 - App.me].hand.length){ openPicker(uid, 'legil'); return; }
     act(App.me, { t:'play', uid });
   } else { App.hint = ''; $('#hint').textContent = ''; }
 }
@@ -2017,6 +2550,7 @@ $('#nameInput').value = loadJSON(NAME_KEY, '');
 renderRecord();
 renderResume();
 renderHousePick();
+renderDeckStatus();
 </script>
 </body>
 </html>
